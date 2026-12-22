@@ -89,13 +89,13 @@
       <input id="link-code" autocomplete="one-time-code" placeholder="例：A1B2C3-D4E5F6-A1B2C3-D4E5F6">
       <button type="submit">このLINEを連携する</button>
     </form>
-    <a id="nickname-fallback" href="https://script.google.com/macros/s/AKfycbw4OxzWgFUEAlkP6KF414oCQgF54Y7okG4fhd_0nMCfew5YBJYqqekt2XlvErlmnj0_/exec?page=ticket" target="_top" rel="noreferrer" hidden>ニックネームでマイページを開く</a>
+    <a id="nickname-fallback" href="https://script.google.com/macros/s/AKfycbwDeDHQ8U33CFBu-CvNQOuStamyM1DFRGV1ffeuxQHpjtArT96fo71_Ksf3vrS57IW94Q/exec?page=ticket" target="_top" rel="noreferrer" hidden>ニックネームでマイページを開く</a>
   </main>
   <script src="./config.js"></script>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script>
 const bridge = window.LIFF_BRIDGE_CONFIG || {};
-const HANDOFF_URL = 'https://script.google.com/macros/s/AKfycbw4OxzWgFUEAlkP6KF414oCQgF54Y7okG4fhd_0nMCfew5YBJYqqekt2XlvErlmnj0_/exec';
+const HANDOFF_URL = 'https://script.google.com/macros/s/AKfycbwDeDHQ8U33CFBu-CvNQOuStamyM1DFRGV1ffeuxQHpjtArT96fo71_Ksf3vrS57IW94Q/exec';
 const TICKET_URL = HANDOFF_URL + '?page=ticket';
 const BOOKING_URL = HANDOFF_URL + '?page=booking';
 const status = document.getElementById('status');
