@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2vuuJ3rQDDQI3LM7ECjV9TIGM4LJrPqauzq6Ycv96sE='; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f6f2ea;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      color: #222;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 18px;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .class-date {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .class-info {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .summary {
+      background: #f8f8f8;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .summary-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .summary-main-label {
+      font-size: 18px;
+      color: #555;
+      font-weight: 700;
+    }
+
+    .summary-main-value {
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .summary-section-title {
+      font-size: 15px;
+      color: #777;
+      font-weight: 800;
+      margin: 8px 0 4px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #e8e8e8;
+      padding: 4px 0;
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-label {
+      color: #555;
+    }
+
+    .summary-value {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .judgement {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+
+    .judgement-ok {
+      background: #e5f5e8;
+      color: #15692a;
+    }
+
+    .judgement-warn {
+      background: #fff1d6;
+      color: #8a5600;
+    }
+
+    .booking-list {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #eee;
+    }
+
+    .booking-item {
+      padding: 7px 0;
+      font-size: 17px;
+    }
+
+    .method {
+      display: inline-block;
+      margin-left: 8px;
+      color: #555;
+      font-weight: 700;
+    }
+
+    .empty {
+      color: #777;
+      padding: 12px 0 4px;
+    }
+
+    .loading {
+      padding: 24px;
+      text-align: center;
+      color: #666;
+    }
+
+    .error {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      color: #b00020;
+      font-weight: 700;
+    }
+
+    @media screen and (max-width: 600px) {
+      body {
+        padding: 18px;
+        font-size: 18px;
+      }
+
+      .title {
+        font-size: 34px;
+      }
+
+      .subtitle {
+        font-size: 16px;
+      }
+
+      .card {
+        padding: 22px;
+        border-radius: 20px;
+      }
+
+      .class-date {
+        font-size: 28px;
+      }
+
+      .class-info {
+        font-size: 21px;
+      }
+
+      .summary-main-label {
+        font-size: 22px;
+      }
+
+      .summary-main-value {
+        font-size: 34px;
+      }
+
+      .summary-section-title {
+        font-size: 18px;
+      }
+
+      .summary-row {
+        font-size: 20px;
+        padding: 8px 0;
+      }
+
+      .booking-item {
+        font-size: 22px;
+        padding: 10px 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="header">
+      <h1 class="title">予約状況</h1>
+      <div id="generatedAt" class="subtitle"></div>
+    </div>
+
+    <div id="app" class="loading">読み込み中です...</div>
+  </div>
+
+  <script>
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatMethod(method) {
+      const m = String(method || "").trim();
+
+      if (!m) return "";
+      if (m === "リアル") return "スタジオ";
+      if (m === "アーカイブ") return "アーカイブ受講";
+      if (m === "NaN") return "";
+
+      return m;
+    }
+
+    function render(data) {
+      const app = document.getElementById("app");
+      const generatedAt = document.getElementById("generatedAt");
+
+      if (!data || !data.success) {
+        app.className = "error";
+        app.textContent = data && data.message ? data.message : "データを取得できませんでした。";
+        return;
+      }
+
+      generatedAt.textContent = "更新：" + data.generatedAt;
+
+      if (!data.classes || data.classes.length === 0) {
+        app.className = "card";
+        app.innerHTML = '<div class="empty">今後1ヶ月間の予約受付中クラスはありません。</div>';
+        return;
+      }
+
+      app.className = "";
+
+      app.innerHTML = data.classes.map(cls => {
+        if (cls.cancelledByHost) {
+          return '<div class="card" style="background:#eee;color:#555"><div class="class-date">' + escapeHtml(cls.dateText) + '（' + escapeHtml(cls.weekdayText) + '）' + escapeHtml(cls.timeText) + '</div><div class="class-info">' + escapeHtml(cls.className) + '｜' + escapeHtml(cls.location) + '</div><p role="status">今日はキャンセルになりました（休講）。新たな予約は受け付けていません。</p></div>';
+        }
+        const totalCount = Number(cls.totalCount || 0);
+        const studioCount = Number(cls.studioCount ?? cls.realCount ?? 0);
+        const zoomCount = Number(cls.zoomCount || 0);
+        const archiveCount = Number(cls.archiveCount || 0);
+
+        const judgementClass = cls.judgement === "開催予定"
+          ? "judgement-ok"
+          : "judgement-warn";
+
+        const bookings = cls.bookings || [];
+
+        const bookingHtml = bookings.length
+          ? bookings.map(b => {
+              const methodText = formatMethod(b.method);
+
+              return '<div class="booking-item">・' +
+                escapeHtml(b.displayName) +
+                (methodText ? '<span class="method">' + escapeHtml(methodText) + '</span>' : '') +
+                '</div>';
+            }).join("")
+          : '<div class="empty">まだ予約者はいません。</div>';
+
+        return '<div class="card">' +
+          '<div class="class-date">' +
+            escapeHtml(cls.dateText) + '（' + escapeHtml(cls.weekdayText) + '）' +
+            escapeHtml(cls.timeText) +
+          '</div>' +
+
+          '<div class="class-info">' +
+            escapeHtml(cls.className) + '｜' + escapeHtml(cls.location) +
+          '</div>' +
+
+          '<div class="summary">' +
+            '<div class="summary-main">' +
+              '<span class="summary-main-label">予約数</span>' +
+              '<span class="summary-main-value">' + totalCount + '名</span>' +
+            '</div>' +
+
+            '<div class="summary-section-title">参加方法</div>' +
+
+            '<div class="summary-row"><span class="summary-label">スタジオ</span><span class="summary-value">' + studioCount + '名</span></div>' +
+            '<div class="summary-row"><span class="summary-label">Zoom</span><span class="summary-value">' + zoomCount + '名</span></div>' +
+            '<div class="summary-row"><span class="summary-label">アーカイブ受講</span><span class="summary-value">' + archiveCount + '名</span></div>' +
+
+            '<div class="judgement ' + judgementClass + '">' + escapeHtml(cls.judgement) + '</div>' +
+          '</div>' +
+
+          '<div class="booking-list">' +
+            bookingHtml +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function showError(error) {
+      const app = document.getElementById("app");
+      app.className = "error";
+      app.textContent = error && error.message ? error.message : "読み込み中にエラーが発生しました。";
+    }
+
+
+    async function requestMenuData(url, settings = {}) {
+      const response = await fetch(url, {
+        ...settings, credentials: 'omit', redirect: 'follow',
+        cache: 'no-store', referrerPolicy: 'no-referrer'
+      });
+      if (!response.ok || !String(response.headers.get('content-type')).includes('application/json')) {
+        throw new Error('予約データを読み込めませんでした。');
+      }
+      const data = await response.json();
+      if (!data || typeof data.success !== 'boolean') throw new Error('予約データを確認できませんでした。');
+      return data;
+    }
+
+    requestMenuData('https://script.google.com/macros/s/AKfycbwDeDHQ8U33CFBu-CvNQOuStamyM1DFRGV1ffeuxQHpjtArT96fo71_Ksf3vrS57IW94Q/exec?api=dct_reservation_menu_public')
+      .then(render)
+      .catch(() => showError({message: '予約状況を読み込めませんでした。'}));
+
+</script>
+</body>
+</html>
