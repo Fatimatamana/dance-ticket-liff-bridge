@@ -91,6 +91,67 @@
     </form>
     <a id="nickname-fallback" href="https://script.google.com/macros/s/AKfycbwDeDHQ8U33CFBu-CvNQOuStamyM1DFRGV1ffeuxQHpjtArT96fo71_Ksf3vrS57IW94Q/exec?page=ticket" target="_top" rel="noreferrer" hidden>ニックネームでマイページを開く</a>
   </main>
+  <!-- Booking-only first paint. This placeholder is never a source of availability. -->
+  <style>
+    body.quick-booking{background:#edf2ee;color:#103a32;padding:0;margin:auto;max-width:470px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}
+    .quick-booking .page{background:#f9f6ef;border-radius:0 0 18px 18px;padding:0 14px 16px}
+    .quick-booking #status{font-size:14px;font-weight:500;color:#526761;background:white;margin:0;padding:14px;border:1px solid #d4e2db;border-radius:14px}
+    .quick-booking:has(#nickname-fallback:not([hidden])) #early-month{display:none}
+    #early-month{background:#f9f6ef;line-height:1.45}
+    #early-month header{font-size:13px;letter-spacing:.12em;font-weight:800;color:white;background:#0e5748;padding:12px 16px}
+    #early-month header span{letter-spacing:.08em;font-weight:400}
+    #early-month h1{font-size:21px;margin:0;padding:12px 16px 3px}
+    #early-month h2{font-size:18px;text-align:center;margin:0;padding:8px}
+    #early-month .week,#early-month .cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;padding:0 13px 4px;color:#526761;font-size:12px}
+    #early-month .cells{font-size:15px;font-variant-numeric:tabular-nums;padding-bottom:13px}
+    #early-month .cells span{min-height:46px;padding:5px 0 0}
+    #early-month .cells span::after{content:"";display:block;margin:5px auto 0;width:55%;height:5px;background:#dce9e1;border-radius:4px}
+    @media (max-width:380px),(max-height:705px){
+      #early-month header{padding:9px 12px}
+      #early-month h1{font-size:19px;padding:7px 12px 1px}
+      #early-month .week,#early-month .cells{gap:2px;padding-inline:7px}
+      #early-month .cells span{min-height:43px}
+    }
+  </style>
+  <section id="early-month" hidden aria-label="クラス予約の読み込み中" aria-busy="true">
+    <header>FATIMATA <span>DANCE</span></header>
+    <h1>クラス予約</h1>
+    <h2></h2>
+    <div class="week" aria-hidden="true"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
+    <div class="cells" aria-hidden="true"></div>
+  </section>
+  <script>
+  (function () {
+    // Never block the existing handoff. No user info, credentials, persistence
+    // or extra requests. The real booking calendar replaces this on navigation.
+    try {
+      const query = new URLSearchParams(location.search);
+      if (query.has('link_session') || query.has('link_error')) return;
+      const state = query.get('liff.state') || '';
+      const purpose = query.get('purpose') || (/^\/?\?/.test(state)
+        ? new URLSearchParams(state.slice(state.indexOf('?')+1)).get('purpose') : '');
+      if (purpose !== 'booking') return;
+      const screen = document.getElementById('early-month');
+      const when = new Date(Date.now() + 9 * 3600000 + 15 * 86400000);
+      const year = when.getUTCFullYear(), month = when.getUTCMonth();
+      const last = new Date(Date.UTC(year,month+1,0)).getUTCDate();
+      const weekday = (new Date(Date.UTC(year,month,1)).getUTCDay()+6)%7;
+      screen.querySelector('h2').textContent = year+'年 '+(month+1)+'月';
+      const cells = screen.querySelector('.cells');
+      for (let n=1;n<=last;n++) {
+        const cell=document.createElement('span');
+        cell.textContent=String(n);
+        if (n===1) cell.style.gridColumnStart=String(weekday+1);
+        cells.append(cell);
+      }
+      document.body.prepend(screen);
+      document.body.classList.add('quick-booking');
+      document.title='FATIMATA クラス予約';
+      document.getElementById('status').textContent='LINEで本人確認中です。もうすぐ日程を表示します。';
+      screen.hidden=false;
+    } catch (_) { /* Visual fallback only. */ }
+  })();
+  </script>
   <script src="./config.js"></script>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script>
