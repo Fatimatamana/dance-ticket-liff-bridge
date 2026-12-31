@@ -241,6 +241,24 @@ body.fp-active [hidden] { display:none !important }
   .fp-info .fp-ways button { font-size:13px }
 }
 .fp-phone .fp-checking { color:var(--brand); font-size:13px; display:flex; gap:6px; align-items:center; justify-content:center; padding:7px 0 0 }
+.fp-phone:has(#fp-selection) { overflow:clip }
+.fp-phone #fp-selection {
+  position:sticky; top:0; z-index:4; display:flex; justify-content:space-between;
+  align-items:center; gap:6px; min-height:42px; margin:0 -13px 5px; padding:7px 15px;
+  background:#d9eee4; color:#0a493c; border-bottom:1px solid #b9d9cc;
+  font-size:15px; line-height:1.45; font-variant-numeric:tabular-nums;
+}
+.fp-phone #fp-selection[hidden] { display:none }
+.fp-phone #fp-selection span { font-size:12px; font-weight:650; white-space:nowrap }
+.fp-phone #fp-selection strong { font-weight:740 }
+.fp-phone #fp-selection[data-status="照合中"] span:before {
+  content:""; display:inline-block; height:6px; width:6px; background:currentColor;
+  vertical-align:middle; border-radius:50%; margin-right:4px; animation:fp-dot 1.7s ease infinite
+}
+@media(prefers-reduced-motion:reduce) { .fp-phone #fp-selection span:before { animation:none!important } }
+@media(max-width:370px){ .fp-phone #fp-selection { padding:7px 10px; font-size:13px } }
+.fp-phone button:disabled[aria-pressed=true] { opacity:1 }
+.fp-phone #fp-fast {margin:0 auto}
 .fp-checking::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; animation:fp-dot 1.7s ease infinite }
 @keyframes fp-dot { 50% { opacity:.28 } }
 @media(prefers-reduced-motion:reduce){ .fp-checking::before { animation:none } }
@@ -256,6 +274,7 @@ body.fp-active [hidden] { display:none !important }
       <span id="loginStatus"></span>
       <button type="button" id="fp-plans" class="fp-link" hidden>予約一覧</button>
     </div>
+    <div id="fp-selection" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <div class="fp-month">
       <button type="button" id="fp-prev" aria-label="先月へ" disabled>‹</button>
       <h2 id="fp-month" aria-live="polite"></h2>
@@ -435,10 +454,23 @@ function fpSuggestion(day,rows) {
   const times=Array.from(new Set(rows.filter(x=>x.hint).map(x=>fpClock(x.startTime))));
   return {day,time:times.length===1?times[0]:'',method:''};
 }
+// Only a display preference. A pill never enables review or supplies a class id.
+function fpSelection(p,checking) {
+  const bar=fp('fp-selection');
+  if(!bar)return;
+  const method=FP_METHODS[FP_WAYS.indexOf(p?.method)]?.[0];
+  bar.hidden=!p?.day || !!fpNotice(p.day);
+  if(bar.hidden){bar.textContent='';return;}
+  const value=[fpDateText(p.day),p.time,method].filter(Boolean).join('　');
+  const hint=checking?'照合中':'選択中';
+  if(bar.dataset.choice===value && bar.dataset.status===hint && bar.children.length)return;
+  bar.dataset.choice=value;bar.dataset.status=hint;
+  bar.replaceChildren(fpElement('strong','',value),fpElement('span','',hint));
+}
 function fpChoosePending(box,rows,p,change) {
   if (!p) {
     box.append(fpElement('div','fp-when','日付を選んでください'),
-      fpElement('div','fp-note','確認中も、時間と受講方法を選べます。'));
+      fpElement('div','fp-note','日付と受講方法を選ぶと、最新の日程を確認します。'));
     return;
   }
   const notice=fpNotice(p.day);
@@ -468,7 +500,7 @@ function fpChoosePending(box,rows,p,change) {
     const summary=[p.time, p.method?FP_METHODS[FP_WAYS.indexOf(p.method)][0]:''].filter(Boolean).join(' ・ ');
     note.textContent=(summary?summary+'　':'')+
       (p.method==='archive_lesson'?'当日は参加せず、動画で受講（チケット1回分）。':'')+
-      (!p.time?'時刻を選んでください。':!p.method?'受講方法を選んでください。':'日程を確認中です。まだ予約は確定していません。');
+      (!p.time?'時刻を選んでください。':!p.method?'受講方法を選んでください。':'まだ予約は確定していません。');
   }
   const field=fpElement('input','fp-custom');
   field.type='time';field.step='60';field.setAttribute('aria-label','別の開始時刻を指定');
@@ -550,30 +582,7 @@ function pickup() {
     }else if(record.shown===true||fpInterval(record.paint)!==null)paint=0;
   } catch (_) { /* Private browsing or a non-matching transfer. */ }
 }
-// A separate, disposable mailbox is only for the three UI preferences.
-// No auth token, name, memo, class ID, price or test label in this request.
-function fpMakeMailbox() {
-  try {
-    if (typeof navigator?.sendBeacon!=='function' || !window.crypto?.getRandomValues) return '';
-    const bytes=window.crypto.getRandomValues(new Uint8Array(24));
-    return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-  } catch (_) {return '';}
-}
-const mailbox=fpMakeMailbox();
-let sealed=false;
-function fpSealChoice() {
-  if (!mailbox || sealed || !submitted || screen.hidden) return;
-  sealed=true;
-  try {
-    const body=new URLSearchParams({route:'line_handoff',purpose:'booking',
-      fp_seal:mailbox,fp_choice:fpEncode(chosen),fp_month:grid.month});
-    // Queue at most once. A dropped or late delivery must never silently
-    // restore an earlier class. The next page handles an absent receipt.
-    navigator.sendBeacon(HANDOFF_URL,body);
-  } catch (_) { /* No retry and no fallback to a stale choice. */ }
-}
 function leave() {
-  fpSealChoice();
   releasePress();stopAdvance();
   if (primary && !submitted && initStart!==null && !screen.hidden) {
     try {
@@ -591,74 +600,59 @@ function sendOnce() {
   if (!waiting || submitted) return;
   const finish=waiting;waiting=null;submitted=true;releasePress();
   if (advanceTimer!==null) clearTimeout(advanceTimer);
-  if(!mailbox)grid.changing='transfer';
+  grid.changing='transfer';
+  fpSelection(chosen,true);
+  if(chosen && !fpNotice(chosen.day))fp('fp-checking').textContent='次の画面で選び直せます。';
   fp('fp-fast').hidden=true;
-  if(!mailbox)for(const item of screen.querySelectorAll('button,input')) item.disabled=true;
+  for(const item of screen.querySelectorAll('button,input')) item.disabled=true;
   fp('loginStatus').textContent='本人確認中…';
   fp('fp-status').textContent='';
-  if(!mailbox&&!chosen)fp('classList').replaceChildren(fpElement('div','fp-when','日程を確認しています…'));
+  if(!chosen)fp('classList').replaceChildren(fpElement('div','fp-when','日程を確認しています…'));
   const fields={fp_choice:fpEncode(chosen),fp_month:grid.month};
-  if(mailbox)fields.fp_box=mailbox;
   if(isProbe){
     fields.fp_run=testLabel;fields.fp_ms=earlyReadings().concat(Date.now()).join(',');
   }
   finish(fields);
 }
+// Finish the short-lived LINE SDK step concurrently with input. Hand the
+// browser one consistent POST; never race pagehide against the next screen.
+let advanceRequested=false;
+function requestLive() {
+  if(submitted)return;
+  advanceRequested=true;buttonFocus=false;timeEditing=false;releasePress();
+  fp('loginStatus').textContent='本人確認中…';
+  scheduleTransfer();
+}
 function scheduleTransfer() {
-  if (!waiting || submitted || pressed) return;
-  if(!mailbox&&buttonFocus){fp('fp-fast').hidden=false;return;}
-  const complete=chosen && chosen.time && chosen.method;
-  // A cached SDK can finish before the browser has shown the first frame.
-  // Let the pre-SDK calendar paint first. Do not strand background WebViews
-  // that pause animation frames. A touching finger takes precedence.
-  if ((mailbox||!editing) && paint===null && typeof requestAnimationFrame==='function') {
-    if (advanceTimer!==null) clearTimeout(advanceTimer);
-    advanceTimer=setTimeout(sendOnce,96);
-    return;
-  }
-  if(mailbox){sendOnce();return;}
-  // When LINE is already warm, a single frame is too short to tap a day.
-  // Count from the first visible frame, including time spent preparing LINE.
-  // Never add another second after a redirect or a slow initialisation.
-  if (!editing && paint!==null && !document.hidden) {
-    const shown=fpGap(paint,(offset??navigation)+elapsed());
-    if (shown!==null && shown<1000) {
-      if (advanceTimer!==null) clearTimeout(advanceTimer);
-      advanceTimer=setTimeout(sendOnce,1000-shown);
-      return;
-    }
-  }
-  // A native time wheel can emit several input events before it is closed.
-  // Wait for focusout or an explicit continuation even with a complete draft.
-  if (timeEditing) {
-    if (advanceTimer!==null) clearTimeout(advanceTimer);
-    fp('fp-fast').hidden=false;
-    return;
-  }
-  if (!editing || complete || (chosen && fpNotice(chosen.day))) { sendOnce();return; }
-  // Never force a second tap. Allow a short pause only for an interaction
-  // already in progress when the SDK finishes. Carry partial choices too.
-  fp('fp-fast').hidden=false;
-  if (advanceTimer!==null) clearTimeout(advanceTimer);
-  advanceTimer=setTimeout(sendOnce,2600);
+  if(submitted || pressed)return;
+  const full=chosen && chosen.time && chosen.method && !fpNotice(chosen.day);
+  const skip=fp('fp-fast');
+  skip.hidden=!!full&&!timeEditing&&!buttonFocus;
+  skip.textContent=chosen?'今の選択で先へ進む':'最新の日程・予約一覧を開く';
+  if(!waiting || timeEditing || buttonFocus)return;
+  if(full || advanceRequested)sendOnce();
+  else fp('loginStatus').textContent=!chosen?'日付を選んでください':fpNotice(chosen.day)?'日程のご案内':
+    chosen.time?'受講方法を選んでください':'開始時刻を選んでください';
 }
 function fpSelect(day) {
-  if ((submitted && (!mailbox || sealed)) || day<today || day>last) return;
+  if (submitted || day<today || day>last) return;
   if (chosen?.day!==day) chosen=fpSuggestion(day,grid.groups.get(day)||[]);
   releasePress();buttonFocus=wheelFocus=wheelChanged=false;grid.day=day;grid.month=day.slice(0,7);editing=true;timeEditing=false;
   fpMarkDay(); detail();fpRevealDetail();scheduleTransfer();
 }
 function detail() {
+  fpSelection(chosen,submitted);
   const box=fp('classList');box.replaceChildren();
   fpChoosePending(box,grid.groups.get(grid.day)||[],chosen,updated=>{
     if (updated!==chosen || submitted) return;
+    fpSelection(updated,false);
     if(timeEditing)wheelChanged=true;
     else {buttonFocus=false;releasePress();}
     editing=true;scheduleTransfer();
   });
 }
 function renderClasses() {
-  if (submitted && (!mailbox || sealed)) return;
+  if (submitted) return;
   if (!grid.day) {chosen=null;timeEditing=false;}
   grid.groups=fpGroups(today,last);
   fpPaintGrid();
@@ -733,7 +727,9 @@ document.title='FATIMATA クラス予約';
 fp('status').hidden=true;
 fp('loginStatus').textContent='本人確認中…';
 fp('fp-status').textContent='';
-fp('fp-fast').onclick=sendOnce;
+fp('fp-fast').onclick=requestLive;
+fp('fp-plans').hidden=false;
+fp('fp-plans').onclick=requestLive;
 screen.addEventListener('pointerdown',beginPress);
 window.addEventListener('pointerup',resumeAfterPress);
 window.addEventListener('pointercancel',resumeAfterPress);
@@ -754,17 +750,18 @@ if (offset===null) initialAt=navigation+elapsed();
 fpNextPaint(()=>{
   if (paint!==null || submitted) return;
   paint=(offset??navigation)+elapsed();
-  if (waiting && (mailbox || !editing)) scheduleTransfer();
+  scheduleTransfer();
 });
 
 return {
   starting(){initStart=elapsed();},
   transfer(){
     initialised=elapsed();
+    if(!editing && !FP_PUBLIC_STARTS.some(t=>t.slice(0,10)>=today&&t.slice(0,10)<=last))advanceRequested=true;
     return new Promise(resolve=>{waiting=resolve;scheduleTransfer();});
   },
   failed(){
-    sealed=true;submitted=true;waiting=null;releasePress();
+    submitted=true;waiting=null;releasePress();
     if (advanceTimer!==null) clearTimeout(advanceTimer);
     screen.hidden=true;fp('status').hidden=false;
     document.body.classList.remove('fp-active');
