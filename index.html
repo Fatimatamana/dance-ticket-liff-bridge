@@ -91,66 +91,639 @@
     </form>
     <a id="nickname-fallback" href="https://script.google.com/macros/s/AKfycbwDeDHQ8U33CFBu-CvNQOuStamyM1DFRGV1ffeuxQHpjtArT96fo71_Ksf3vrS57IW94Q/exec?page=ticket" target="_top" rel="noreferrer" hidden>ニックネームでマイページを開く</a>
   </main>
-  <!-- Booking-only first paint. This placeholder is never a source of availability. -->
+  <!-- Booking-only controls before config and SDK. -->
   <style>
-    body.quick-booking{background:#edf2ee;color:#103a32;padding:0;margin:auto;max-width:470px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}
-    .quick-booking .page{background:#f9f6ef;border-radius:0 0 18px 18px;padding:0 14px 16px}
-    .quick-booking #status{font-size:14px;font-weight:500;color:#526761;background:white;margin:0;padding:14px;border:1px solid #d4e2db;border-radius:14px}
-    .quick-booking:has(#nickname-fallback:not([hidden])) #early-month{display:none}
-    #early-month{background:#f9f6ef;line-height:1.45}
-    #early-month header{font-size:13px;letter-spacing:.12em;font-weight:800;color:white;background:#0e5748;padding:12px 16px}
-    #early-month header span{letter-spacing:.08em;font-weight:400}
-    #early-month h1{font-size:21px;margin:0;padding:12px 16px 3px}
-    #early-month h2{font-size:18px;text-align:center;margin:0;padding:8px}
-    #early-month .week,#early-month .cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;padding:0 13px 4px;color:#526761;font-size:12px}
-    #early-month .cells{font-size:15px;font-variant-numeric:tabular-nums;padding-bottom:13px}
-    #early-month .cells span{min-height:46px;padding:5px 0 0}
-    #early-month .cells span::after{content:"";display:block;margin:5px auto 0;width:55%;height:5px;background:#dce9e1;border-radius:4px}
-    @media (max-width:380px),(max-height:705px){
-      #early-month header{padding:9px 12px}
-      #early-month h1{font-size:19px;padding:7px 12px 1px}
-      #early-month .week,#early-month .cells{gap:2px;padding-inline:7px}
-      #early-month .cells span{min-height:43px}
-    }
+/* Compact calendar for the student booking route only. */
+body.fp-active {
+  --ink:#103a32; --brand:#0e5748; --sub:#526761; --line:#d4e2db; --tea:#dceee6;
+  --sand:#ffebc7; --umber:#734409; --paper:#f9f6ef;
+  margin:auto; padding:0 0 26px; max-width:470px; background:#edf2ee; color:var(--ink);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+body.fp-active [hidden] { display:none !important }
+.fp-active > h1,.fp-active #bookingIntro,.fp-active #bookingAuthPending { display:none }
+.fp-active .message { margin:8px; font-size:15px }
+.fp-phone,.fp-tools { background:var(--paper); overflow-wrap:anywhere }
+.fp-phone { border-radius:0 0 20px 20px; overflow:hidden; box-shadow:0 4px 14px #16422c0d }
+.fp-phone *,.fp-tools * { box-sizing:border-box }
+.fp-bar,.fp-title,.fp-month,.fp-subrow { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.fp-bar { color:white; background:var(--brand); min-height:43px; padding:9px 16px; font-size:12px }
+.fp-brand { letter-spacing:.13em; font-size:13px; font-weight:800; white-space:nowrap }
+.fp-brand span { letter-spacing:.08em; font-weight:400 }
+#loginStatus { text-align:right; font-size:13px; line-height:1.3 }
+.fp-pad { padding:5px 13px 13px }
+.fp-title { padding-left:3px; min-height:41px }
+.fp-title h1 { font-size:21px; margin:0; font-weight:750 }
+.fp-month { justify-content:center; gap:12px; margin:0 0 2px }
+.fp-month h2 { margin:0; font-size:18px; min-width:117px; text-align:center; letter-spacing:.02em }
+.fp-phone button,.fp-tools button {
+  padding:0; margin:0; display:block; width:auto; min-width:0; min-height:42px;
+  color:var(--brand); background:transparent; border-radius:10px; border:0;
+  font:inherit; font-weight:650; touch-action:manipulation; -webkit-appearance:none; appearance:none;
+}
+.fp-active :focus-visible { outline:3px solid #3374a7; outline-offset:1px }
+.fp-phone button.fp-link { padding:4px 4px 4px 9px; font-size:13px }
+.fp-link::after { content:" ↓"; font-size:14px }
+.fp-month button { width:44px; font-size:26px; line-height:1; border-radius:24px }
+.fp-month button:disabled { visibility:hidden }
+.fp-days,.fp-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; text-align:center }
+.fp-days { color:var(--sub); margin-bottom:4px; font-size:12px; font-weight:600 }
+.fp-grid .fp-date {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  min-width:0; min-height:46px; border-radius:10px; color:var(--sub); font-size:15px;
+  font-weight:500; line-height:1.16; padding:4px 0;
+}
+.fp-date small { font-size:12px; font-weight:700; line-height:15px; min-height:15px; letter-spacing:-.035em; white-space:nowrap }
+.fp-grid button.fp-date { background:var(--tea); color:var(--brand); font-weight:740 }
+.fp-grid button.fp-wait { background:#e9eee7; color:var(--sub) }
+.fp-grid button.fp-booked { background:var(--sand); color:var(--umber) }
+.fp-grid button.fp-off { background:#e8e5df; color:#615e57 }
+.fp-grid button.fp-info-only { color:var(--umber); background:#fff1d8; box-shadow:inset 0 0 0 1px #dfb765 }
+.fp-grid button.fp-date[aria-pressed=true] {
+  color:#fff; background:var(--brand); box-shadow:inset 0 0 0 2px var(--brand),inset 0 0 0 3px #fff;
+}
+.fp-grid button.fp-info-only[aria-pressed=true],.fp-grid button.fp-booked[aria-pressed=true] {
+  background:var(--umber); color:#fff; box-shadow:inset 0 0 0 2px var(--umber),inset 0 0 0 3px #fff;
+}
+#fp-status { line-height:1.45; color:var(--sub); font-size:12px; padding:6px 3px 7px; min-height:30px }
+.fp-info { background:#fff; border:1px solid var(--line); border-radius:16px; padding:12px 14px; scroll-margin:12px }
+.fp-when { color:var(--brand); font-size:14px; font-weight:700 }
+.fp-info .fp-name { margin:3px 0; font-size:18px; line-height:1.36; color:var(--ink) }
+.fp-location { font-size:14px; color:var(--sub); margin-bottom:10px }
+.fp-ways { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:5px }
+.fp-ways button,.fp-time button { border:1px solid var(--line); font-size:14px; min-height:44px; line-height:1.3 }
+.fp-info button[aria-pressed=true] { color:var(--brand); background:var(--tea); border-color:var(--brand); font-weight:740 }
+.fp-ways button[aria-pressed=true]::before { content:"✓ "; font-weight:bold }
+.fp-time { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px }
+.fp-time button { flex:1 0 75px; padding:3px 6px; font-size:13px }
+.fp-note,.fp-note summary { font-size:13px; color:var(--sub) }
+.fp-note { margin:7px 0 }
+.fp-subrow { flex-wrap:wrap; gap:0 7px; margin:2px 0; min-height:39px }
+.fp-subrow details[open] { width:100%; padding-bottom:8px }
+.fp-subrow summary { padding:9px 0; cursor:pointer; color:var(--brand); font-size:13px; font-weight:650 }
+.fp-info textarea { min-height:64px; padding:10px; font:inherit; line-height:1.4; font-size:16px; border-radius:11px }
+.fp-info .fp-submit {
+  border-radius:11px; width:100%; color:#fff; background:var(--brand);
+  font-size:16px; padding:8px; line-height:1.4; font-weight:700; min-height:48px;
+}
+.fp-info .fp-submit:disabled { background:var(--tea); color:var(--brand) }
+.fp-info .card-result,#bookingSuccessGuidance:not(:empty) { font-size:14px; margin-top:8px; padding:10px; white-space:pre-line }
+.fp-info .fp-done { color:var(--umber); background:var(--sand); font-weight:700; border-radius:12px; padding:11px; font-size:15px }
+.fp-parts { border-top:1px solid var(--line); padding:8px 0; margin-top:7px; font-size:14px }
+.fp-tools { margin:10px 7px; background:#fff; border:1px solid var(--line); border-radius:15px; padding:14px }
+.fp-tools summary { line-height:1.4; cursor:pointer; font-weight:bold; padding:2px; color:var(--brand) }
+.fp-tools[open] > summary { margin-bottom:12px }
+.fp-tools h2 { font-size:17px; margin-bottom:6px }
+.fp-tools .small-note,.fp-tools .empty { font-size:14px; color:var(--sub); padding:8px 0 }
+.fp-tools button { width:100%; background:var(--tea); font-size:14px; margin-top:8px; padding:10px }
+.fp-tools button:disabled,.fp-account button:disabled { opacity:.55 }
+.fp-tools .card { border:1px solid var(--line); padding:12px; margin:8px 0; box-shadow:none; background:#fff }
+.fp-tools .class-title { font-size:16px; line-height:1.5; font-weight:750 }
+.fp-tools .meta { font-size:14px; color:var(--sub); margin:4px 0 }
+.fp-tools .fp-cancel { border:1px solid #ecd7d2; color:#903729; background:white }
+.fp-phone button:enabled:active,.fp-tools button:enabled:active { transform:scale(.98) }
+@media(min-width:500px) {
+  body.fp-active { padding-top:18px }
+  .fp-phone { border-radius:21px }
+  .fp-grid .fp-date { min-height:51px }
+}
+@media(max-width:380px),(max-height:705px) {
+  .fp-pad { padding:3px 7px 9px }
+  .fp-bar { padding:7px 12px; min-height:37px }
+  .fp-title { min-height:34px }
+  .fp-title h1 { font-size:19px }
+  .fp-title button,.fp-month button { min-height:35px }
+  .fp-days,.fp-grid { gap:2px }
+  .fp-grid .fp-date { min-height:43px; padding:3px 0; border-radius:8px }
+  .fp-date small { font-size:11px }
+  .fp-info { padding:10px }
+  .fp-ways button { font-size:13px }
+}
+@media(prefers-reduced-motion:reduce) { .fp-phone button:active,.fp-tools button:active { transform:none } }
+/* Shared between the two parts of the booking flow. */
+.fp-phone .fp-pick { align-items:center; margin:6px 0 9px; gap:5px }
+.fp-phone .fp-pick button { flex:1 1 57px; font-variant-numeric:tabular-nums; padding:6px }
+.fp-phone .fp-other { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; min-height:44px; gap:3px; font-size:12px; font-weight:600; color:var(--sub) }
+.fp-phone input.fp-custom { margin:0; padding:3px; width:106px; max-width:100%; min-height:44px; border:1px solid var(--line); border-radius:10px; line-height:1.2; font-family:inherit; font-size:16px; font-weight:500; background:white; color:var(--brand); appearance:auto }
+.fp-phone .fp-small-label { font-weight:700; margin:5px 0; font-size:14px }
+.fp-choice-note { margin:8px 0 0; font-size:13px; min-height:2.7em }
+.fp-phone .fp-alert { font-size:14px; font-weight:650; padding:10px; color:var(--umber); background:var(--sand); border-radius:10px; margin:0 0 8px }
+.fp-phone .fp-pick-again { width:100%; text-align:left; height:auto; padding:9px; font-size:15px; margin:5px 0; background:var(--tea) }
+.fp-phone .fp-pick-again:disabled { opacity:.75; color:var(--sub); background:#eee }
+.fp-phone button:disabled { cursor:default }
+.fp-phone .fp-meter { margin-top:10px; border-top:1px solid var(--line); color:var(--sub); font-size:13px; font-variant-numeric:tabular-nums }
+.fp-meter summary { padding:12px 3px; font-weight:650; cursor:pointer }
+.fp-meter .fp-section { font-size:13px; font-weight:720; margin:10px 0 3px; color:var(--ink) }
+.fp-meter .fp-line { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px dotted var(--line) }
+.fp-meter .fp-line strong { flex-shrink:0; color:var(--ink) }
+.fp-meter .fp-caption { margin:7px 0 4px; line-height:1.6; color:var(--sub); font-size:12px }
+.fp-phone .fp-checking { color:var(--brand); font-size:13px; display:flex; gap:6px; align-items:center; justify-content:center; padding:7px 0 0 }
+.fp-checking::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; animation:fp-dot 1.7s ease infinite }
+@keyframes fp-dot { 50% { opacity:.28 } }
+@media(prefers-reduced-motion:reduce){ .fp-checking::before { animation:none } }
+@media(max-width:360px){ .fp-phone .fp-ways button { font-size:14px } .fp-phone .fp-other { flex-basis:100%; justify-content:flex-start } }
   </style>
-  <section id="early-month" hidden aria-label="クラス予約の読み込み中" aria-busy="true">
-    <header>FATIMATA <span>DANCE</span></header>
-    <h1>クラス予約</h1>
-    <h2></h2>
-    <div class="week" aria-hidden="true"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
-    <div class="cells" aria-hidden="true"></div>
-  </section>
+<section id="early-month" class="fp-phone" aria-label="クラス予約" hidden>
+  <div class="fp-bar">
+    <div class="fp-brand">FATIMATA <span>DANCE</span></div>
+    <span id="loginStatus"></span>
+  </div>
+  <div class="fp-pad">
+    <div class="fp-title">
+      <h1>クラス予約</h1>
+      <button type="button" id="fp-plans" class="fp-link" hidden>予約一覧</button>
+    </div>
+    <div class="fp-month">
+      <button type="button" id="fp-prev" aria-label="先月へ" disabled>‹</button>
+      <h2 id="fp-month" aria-live="polite"></h2>
+      <button type="button" id="fp-next" aria-label="翌月へ" disabled>›</button>
+    </div>
+    <div class="fp-days" aria-hidden="true"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
+    <div class="fp-grid" id="fp-grid" role="group" aria-label="レッスン日"></div>
+    <div id="fp-status" role="status" aria-live="polite"></div>
+    <section id="classList" class="fp-info" aria-label="選んだクラス"></section>
+
+    <div id="fp-checking" role="status" class="fp-checking">最新の日程と予約状況を確認中</div>
+    <button id="fp-fast" type="button" class="fp-link" hidden>今の選択で先へ進む</button>
+<details class="fp-meter" id="fp-timing" hidden>
+  <summary>読み込み時間</summary>
+  <div id="fp-elapsed" class="fp-checking" aria-live="off" hidden></div>
+  <div id="fp-breakdown"></div>
+</details>
+  </div>
+</section>
   <script>
-  (function () {
-    // Never block the existing handoff. No user info, credentials, persistence
-    // or extra requests. The real booking calendar replaces this on navigation.
+const fpEntrance=(function(){
+try {
+const q=new URLSearchParams(location.search);
+if (q.has('link_session') || q.has('link_error')) return null;
+const state=q.get('liff.state') || '';
+const sub=/^\/?\?/.test(state)?new URLSearchParams(state.slice(state.indexOf('?')+1)):null;
+const primary=!q.get('purpose') && sub?.get('purpose')==='booking';
+if ((q.get('purpose') || sub?.get('purpose'))!=='booking' || sub?.has('link_session') || sub?.has('link_error')) return null;
+const FP_METHODS = [
+  ['スタジオ','スタジオで受講'], ['Zoom','Zoomで受講'],
+  ['動画','今回は参加せず、レッスン動画で受講する（チケット1回使用）']
+];
+const fp = id => document.getElementById(id);
+const fpTwo = n => String(n).padStart(2,'0');
+const fpDay = t => new Date(t).toISOString().slice(0,10);
+const fpShift = (key,n) => fpDay(Date.parse(key+'T00:00:00Z') + n*86400000);
+const fpToday = () => fpDay(FP_SERVER_TIME + Math.max(0,Date.now()-FP_BOOT_TIME) + 9*3600000);
+const fpWeekday = key => new Date(key+'T00:00:00Z').getUTCDay();
+const fpDateText = key => Number(key.slice(5,7))+'月'+Number(key.slice(8))+'日（'+'日月火水木金土'[fpWeekday(key)]+'）';
+const fpClock = time => String(time || '').slice(11,16);
+const fpKey = id => String(id).replace(/[^a-zA-Z0-9_-]/g,'_');
+function fpValidTime(value) {
+  return typeof value==='string' && /^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(value)
+    && Number.isFinite(Date.parse(value+'Z')) && fpDay(Date.parse(value+'Z'))===value.slice(0,10);
+}
+function fpElement(tag,cls,text) {
+  const e=document.createElement(tag);
+  if (cls) e.className=cls;
+  if (text!=null) e.textContent=text;
+  return e;
+}
+function fpButton(label,cls,action) {
+  const e=fpElement('button',cls,label);
+  e.type='button'; e.onclick=action;
+  return e;
+}
+
+function fpNotice(key) {
+  if (key==='2027-01-02') return {kind:'off',name:'休講'};
+  if (key==='2027-01-24') return {kind:'info',name:'コラボサバールダンス',
+    place:'オリンピックセンター（予定）',
+    parts:['18:00〜19:30　基礎知識　FATIMATA','19:30〜21:00　実践　Fallou seck']};
+  return null;
+}
+function fpGroups(today,last) {
+  const groups=new Map();
+  const add=(day,x)=>{if(!groups.has(day))groups.set(day,[]);groups.get(day).push(x);};
+  const rows=grid.phase==='handoff' ? fpShortlist(today,last,FP_HINTS).map(startTime=>({startTime,hint:true}))
+    : grid.phase==='ready' || grid.phase==='reading' ? classes : [];
+  for (const row of rows) {
+    if (!row || !fpValidTime(row.startTime)) continue;
+    const day=row.startTime.slice(0,10);
+    if (day<today || day>last || fpNotice(day)) continue;
+    add(day,row);
+  }
+  for (const list of groups.values()) list.sort((a,b)=>a.startTime.localeCompare(b.startTime));
+  if (grid.phase==='handoff') {
+    for (const key of ['2027-01-02','2027-01-24']) {
+      if (today<=key && key<=last) add(key,fpNotice(key));
+    }
+  }
+  return groups;
+}
+
+function fpRevealDetail() {
+  const box=fp('classList');
+  if (!box || !box.getBoundingClientRect || !box.scrollIntoView) return;
+  // Keep the day and CTA in view without jumping if both fit already.
+  const viewport=window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  if (box.getBoundingClientRect().bottom>viewport) box.scrollIntoView({block:'nearest',behavior:'auto'});
+}
+function fpMarkDay() {
+  for (const e of fp('fp-grid').querySelectorAll('button')) e.setAttribute('aria-pressed',String(e.dataset.day===grid.day));
+}
+
+function fpMonthButtons() {
+  const [year,month]=grid.month.split('-').map(Number);
+  for (const [id,delta] of [['fp-prev',-1],['fp-next',1]]) {
+    const months=Array.from(new Set([...grid.groups.keys()].map(k=>k.slice(0,7)))).sort();
+    const button=fp(id), target=grid.phase==='ready'
+      ? (delta===1 ? months.find(m=>m>grid.month) : months.reverse().find(m=>m<grid.month))
+      : fpDay(Date.UTC(year,month-1+delta,1)).slice(0,7);
+    const within=!!target && target>=fpToday().slice(0,7) && target<=fpShift(fpToday(),31).slice(0,7);
+    button.disabled=!!grid.changing || !within || grid.phase==='error';
+    button.onclick=()=>{
+      if (button.disabled || grid.changing) return;
+      grid.manualMonth=true;grid.month=target;
+      grid.day=''; grid.id=''; grid.wanted='';
+      renderClasses();
+    };
+  }
+}
+
+function fpTopic(){return "";}
+function fpLabel(c) {
+  return c.kind ? c.name : c.cancelledByHost ? '休講' : bookedClassIds.has(c.classId) ? '予約済' : fpClock(c.startTime);
+}
+function fpPaintGrid() {
+  const [year,month]=grid.month.split('-').map(Number);
+  fp('fp-month').textContent=year+'年 '+month+'月';
+  fpMonthButtons();
+  const body=fp('fp-grid'), today=fpToday(), last=fpShift(today,31);
+  body.replaceChildren();
+  const pad=(new Date(Date.UTC(year,month-1,1)).getUTCDay()+6)%7;
+  for(let i=0;i<pad;i++)body.append(fpElement('span'));
+  const count=new Date(Date.UTC(year,month,0)).getUTCDate();
+  for(let day=1;day<=count;day++){
+    const key=grid.month+'-'+fpTwo(day),rows=grid.groups.get(key)||[],first=rows[0];
+    const waiting=grid.phase==='handoff' && key>=today && key<=last;
+    const active=rows.length>0||waiting;
+    const cell=active ? fpButton('','fp-date',()=>fpSelect(key,'')) : fpElement('div','fp-date');
+    cell.append(fpElement('span','',String(day)));
+    if (key===today) cell.setAttribute('aria-current','date');
+    if (active) {
+      cell.dataset.day=key;cell.disabled=!!grid.changing;
+      cell.setAttribute('aria-controls','classList');
+      cell.setAttribute('aria-label',fpDateText(key)+' '+(rows.length ? rows.map(c=>
+        c.kind ? c.name+' 案内のみ' : [fpClock(c.startTime),c.className,fpTopic(c),fpLabel(c)===fpClock(c.startTime)?'':fpLabel(c)].filter(Boolean).join(' ')
+      ).join('、') : '日程確認中'));
+      if (!first) cell.classList.add('fp-wait');
+      else if(first.kind==='info')cell.classList.add('fp-info-only');
+      else if(first.kind==='off'||rows.every(c=>c.cancelledByHost))cell.classList.add('fp-off');
+      else if(rows.every(c=>bookedClassIds.has(c.classId)))cell.classList.add('fp-booked');
+    }
+    const label=!first?'':first.kind==='info'?'案内':rows.length>1?rows.length+'枠':fpLabel(first);
+    cell.append(fpElement('small','',label));
+    body.append(cell);
+  }
+  fpMarkDay();
+}
+
+// Untrusted, transient UI intent. No person, session, class id, price,
+// memo or operation. Neither the router nor the API treats it as a booking.
+function fpIntent(value) {
+  if (typeof value!=='string' || value.length>32) return null;
+  const m=/^(\d{4}-\d\d-\d\d)~((?:[01]\d|2[0-3]):[0-5]\d|)~(studio|zoom|archive_lesson|)$/.exec(value);
+  if (!m || m[0]!==value) return null;
+  const n=Date.parse(m[1]+'T00:00:00Z');
+  if (!Number.isFinite(n) || new Date(n).toISOString().slice(0,10)!==m[1]) return null;
+  return {day:m[1],time:m[2],method:m[3]};
+}
+function fpEncode(p) {
+  return p ? p.day+'~'+p.time+'~'+p.method : '';
+}
+
+// Only published regular start times. These are hints, never inventory.
+// Undated shortcuts below are available even when there are no hints at all.
+const FP_WAYS=['studio','zoom','archive_lesson'];
+const FP_PUBLIC_STARTS=[
+  '03T10:30','06T19:30','07T10:30','09T11:00','10T10:30','13T19:30',
+  '14T10:30','16T11:00','17T10:30','20T19:30','21T10:30','23T11:00',
+  '27T19:30','28T10:30','30T11:00','31T10:30'
+].map(part=>'2027-01-'+part);
+function fpShortlist(today,last,values) {
+  const clean=Array.isArray(values) && values.length<=180 ?
+    values.filter(t=>fpValidTime(t)&&t.length===16&&t.slice(0,10)>=today&&t.slice(0,10)<=last&&!fpNotice(t.slice(0,10))) : [];
+  const source=clean.length?clean:FP_PUBLIC_STARTS.filter(t=>t.slice(0,10)>=today&&t.slice(0,10)<=last);
+  return Array.from(new Set(source)).sort();
+}
+function fpSuggestion(day,rows) {
+  const times=Array.from(new Set(rows.filter(x=>x.hint).map(x=>fpClock(x.startTime))));
+  return {day,time:times.length===1?times[0]:'',method:''};
+}
+function fpChoosePending(box,rows,p,change) {
+  if (!p) {
+    box.append(fpElement('div','fp-when','日付をタップしてください'),
+      fpElement('div','fp-note','本人確認を待たずに、時間と受講方法を選べます。'));
+    return;
+  }
+  const notice=fpNotice(p.day);
+  if (notice) {
+    box.append(fpElement('div','fp-when',fpDateText(p.day)+'　'+(notice.kind==='off'?'休講です':'ご案内のみ · 予約受付前')));
+    if (notice.kind==='info') {
+      box.append(fpElement('h3','fp-name',notice.name),fpElement('div','fp-location',notice.place));
+      for (const line of notice.parts) box.append(fpElement('div','fp-parts',line));
+    }
+    return;
+  }
+  const slots=rows.filter(x=>x.hint).map(x=>fpClock(x.startTime));
+  const times=Array.from(new Set(slots.length?slots:['10:30','11:00','19:30']));
+  if (p.time && !times.includes(p.time)) times.push(p.time);
+  const title=fpElement('div','fp-when',fpDateText(p.day)+'　'+(slots.length?'開始時刻の候補':'希望の開始時刻'));
+  const line=fpElement('div','fp-time fp-pick');
+  line.setAttribute('role','group'); line.setAttribute('aria-label','開始時刻');
+  const method=fpElement('div','fp-ways');
+  method.setAttribute('role','group'); method.setAttribute('aria-label','受講方法');
+  const note=fpElement('div','fp-note fp-choice-note');
+  note.setAttribute('aria-live','polite');
+  function reflect() {
+    Array.from(line.children).forEach((item,i)=>{
+      if (i<times.length) item.setAttribute('aria-pressed',String(p.time===times[i]));
+    });
+    Array.from(method.children).forEach((item,i)=>item.setAttribute('aria-pressed',String(p.method===FP_WAYS[i])));
+    const summary=[p.time, p.method?FP_METHODS[FP_WAYS.indexOf(p.method)][0]:''].filter(Boolean).join(' ・ ');
+    note.textContent=(summary?summary+'　':'')+
+      (p.method==='archive_lesson'?'当日は参加せず、動画で受講（チケット1回分）。':'')+
+      (!p.time?'時刻を選んでください。':!p.method?'受講方法を選んでください。':'最新の日程と照合中です。予約はまだ確定していません。');
+  }
+  const field=fpElement('input','fp-custom');
+  field.type='time';field.step='60';field.setAttribute('aria-label','別の開始時刻を指定');
+  const other=fpElement('label','fp-other','ほかの時刻');
+  other.append(field);
+  field.oninput=()=>{
+    p.time=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(field.value)?field.value:'';
+    reflect();change(p);
+  };
+  for (const time of times) {
+    const item=fpButton(time,'',()=>{field.value='';p.time=time;reflect();change(p);});
+    line.append(item);
+  }
+  // If we already have a timetable, show its buttons only. A free choice is
+  // useful on a cold date with no known starts, never as added inventory.
+  if (!slots.length || (p.time && !slots.includes(p.time))) line.append(other);
+  FP_METHODS.forEach(([label,full],i)=>{
+    const b=fpButton(label,'',()=>{p.method=FP_WAYS[i];reflect();change(p);});
+    b.setAttribute('aria-label',full);method.append(b);
+  });
+  reflect();
+  box.append(title);
+  if (!slots.length) box.append(fpElement('div','fp-note','この日は開講未確認です。よく使う時刻から選ぶか、希望時刻を指定できます。'));
+  box.append(line,fpElement('div','fp-small-label','受講方法'),method,note);
+}
+
+// No telemetry sink. Keep only finite elapsed milliseconds in the page.
+// Same-document intervals use a monotonic clock wherever possible.
+function fpNow() {
+  try { const t=performance.now(); if (Number.isFinite(t)) return Math.round(t); } catch (_) {}
+  return Date.now();
+}
+function fpInterval(n) {
+  return Number.isSafeInteger(n)&&n>=0&&n<=900000?n:null;
+}
+function fpGap(a,b) {
+  return Number.isSafeInteger(a)&&Number.isSafeInteger(b)?fpInterval(b-a):null;
+}
+function fpNextPaint(fn) {
+  // The second frame is a paint opportunity, not a physical screen reading.
+  if (typeof requestAnimationFrame==='function') {
+    requestAnimationFrame(()=>requestAnimationFrame(()=>fn()));
+  }
+}
+// A clock is useful on the slow path as well. Update it only while the
+// student actually has the disclosure open, and stop on navigation/logout.
+function fpWatch(label) {
+  const panel=fp('fp-timing'),live=fp('fp-elapsed'),start=fpNow();
+  if (!panel || !live || typeof setInterval!=='function') return ()=>{};
+  let pending=true,job=null;
+  function off() { if(job!==null) clearInterval(job);job=null; }
+  function draw() {
+    const gap=fpGap(start,fpNow());
+    if (!pending || gap===null) {stop();return;}
+    live.textContent=label+'　'+(gap/1000).toFixed(1)+' 秒';
+    live.hidden=false;
+  }
+  function sync() {
+    off();
+    if (pending && panel.open) {draw();if(pending) job=setInterval(draw,500);}
+  }
+  function stop() {
+    pending=false;off();live.hidden=true;live.textContent='';
+    if (panel.ontoggle===sync) panel.ontoggle=null;
+    window.removeEventListener?.('pagehide',stop);
+  }
+  panel.ontoggle=sync;
+  window.addEventListener?.('pagehide',stop);
+  sync();return stop;
+}
+function fpPrintMeter(groups,caption) {
+  const panel=fp('fp-timing'), body=fp('fp-breakdown');
+  if (!panel || !body) return;
+  body.replaceChildren();
+  for (const [title,items] of groups) {
+    const rows=items.filter(([,ms])=>fpInterval(ms)!==null);
+    if (!rows.length) continue;
+    body.append(fpElement('div','fp-section',title));
+    for (const [label,ms] of rows) {
+      const row=fpElement('div','fp-line');
+      row.append(fpElement('span','',label),fpElement('strong','',(ms/1000).toFixed(2)+' 秒'));
+      body.append(row);
+    }
+  }
+  body.append(fpElement('p','fp-caption',caption));
+  panel.hidden=false;
+}
+function fpEntryLines(a) {
+  return [
+    ['最初のカレンダーを操作可能',a?.[0]],
+    ['最初の描画の目安',a?.[1]],
+    ['LINEの準備まで',a?.[2]],
+    ['LINEの初期化',a?.[3]],
+    ['初期化後の選択待ち',a?.[4]],
+    ['入口から画面移動の開始まで',a?.[5]]
+  ];
+}
+// The booking form is posted once, to the existing target. It contains the
+// user's latest *preference*. No session, operation, memo or name in the picker.
+const FP_BOOT_TIME=Date.now(),FP_SERVER_TIME=FP_BOOT_TIME;
+const initial=fpNow();
+const screen=fp('early-month');
+let stopWatch=()=>{};
+const grid={phase:'handoff',month:'',wanted:'',day:'',changing:'',groups:new Map()};
+const bookedClassIds=new Set();
+const FP_HINTS=[];
+let chosen=null,submitted=false,editing=false,timeEditing=false,waiting=null,advanceTimer=null;
+const navigation=initial>=0 && initial<900000?initial:0;
+let initialAt=navigation,offset=null,paint=null,initStart=null,initialised=null;
+const previous='dct.booking.redirect.v1';
+const elapsed=()=>fpGap(initial,fpNow());
+const today=fpToday(),last=fpShift(today,31);
+grid.month=fpShift(today,15).slice(0,7);
+// The SDK may replace the document on its primary redirect. Use a one-hop,
+// tab-only envelope on that transition alone. Never persist auth data. A
+// denied storage API cannot block login or create a booking.
+function pickup() {
+  try {
+    const raw=sessionStorage.getItem(previous);
+    if (!raw) return;
+    sessionStorage.removeItem(previous);
+    if (primary || raw.length>190 || !document.referrer ||
+        new URL(document.referrer).origin!==location.origin) return;
+    const record=JSON.parse(raw);
+    const age=fpGap(record.leave,Date.now());
+    if (age===null || age>45000 || fpInterval(record.first)===null ||
+        fpInterval(record.before)===null || record.before>180000) return;
+    const intent=fpIntent(record.choice);
+    if (intent && intent.day>=today && intent.day<=last) {
+      chosen=intent;grid.day=intent.day;grid.month=intent.day.slice(0,7);editing=!fpNotice(intent.day);
+    } else if (record.month>=today.slice(0,7) && record.month<=last.slice(0,7) &&
+        typeof record.month==='string' && /^\d{4}-\d\d$/.test(record.month)) grid.month=record.month;
+    initialAt=record.first;paint=fpInterval(record.paint);offset=record.before+age;
+  } catch (_) { /* Private browsing or a non-matching transfer. */ }
+}
+function leave() {
+  if (advanceTimer!==null) clearTimeout(advanceTimer);
+  if (primary && !submitted && initStart!==null && !screen.hidden) {
     try {
-      const query = new URLSearchParams(location.search);
-      if (query.has('link_session') || query.has('link_error')) return;
-      const state = query.get('liff.state') || '';
-      const purpose = query.get('purpose') || (/^\/?\?/.test(state)
-        ? new URLSearchParams(state.slice(state.indexOf('?')+1)).get('purpose') : '');
-      if (purpose !== 'booking') return;
-      const screen = document.getElementById('early-month');
-      const when = new Date(Date.now() + 9 * 3600000 + 15 * 86400000);
-      const year = when.getUTCFullYear(), month = when.getUTCMonth();
-      const last = new Date(Date.UTC(year,month+1,0)).getUTCDate();
-      const weekday = (new Date(Date.UTC(year,month,1)).getUTCDay()+6)%7;
-      screen.querySelector('h2').textContent = year+'年 '+(month+1)+'月';
-      const cells = screen.querySelector('.cells');
-      for (let n=1;n<=last;n++) {
-        const cell=document.createElement('span');
-        cell.textContent=String(n);
-        if (n===1) cell.style.gridColumnStart=String(weekday+1);
-        cells.append(cell);
-      }
-      document.body.prepend(screen);
-      document.body.classList.add('quick-booking');
-      document.title='FATIMATA クラス予約';
-      document.getElementById('status').textContent='LINEで本人確認中です。もうすぐ日程を表示します。';
-      screen.hidden=false;
-    } catch (_) { /* Visual fallback only. */ }
-  })();
+      sessionStorage.setItem(previous,JSON.stringify({choice:fpEncode(chosen),month:grid.month,
+        first:initialAt,paint,before:navigation+elapsed(),leave:Date.now()}));
+    } catch (_) { /* Only this optional SDK-redirect convenience is unavailable. */ }
+  }
+}
+function earlyReadings() {
+  const leading=offset ?? navigation;
+  return [initialAt,paint,initStart==null?null:leading+initStart,fpGap(initStart,initialised),
+    fpGap(initialised,elapsed()),leading+elapsed()];
+}
+function readings() {
+  try { fpPrintMeter([['LINEの入口',earlyReadings()]],'この画面の読み込み開始からの秒数です。画面が切り替わると、続きの時間も確認できます。'); } catch (_) {}
+}
+function sendOnce() {
+  if (!waiting || submitted) return;
+  const finish=waiting;waiting=null;submitted=true;
+  if (advanceTimer!==null) clearTimeout(advanceTimer);
+  grid.changing='transfer';
+  fp('fp-fast').hidden=true;
+  for(const item of screen.querySelectorAll('button,input')) item.disabled=true;
+  fp('loginStatus').textContent='引き継ぎ中';
+  stopWatch();stopWatch=fpWatch('画面移動を開始してから');
+  fp('fp-status').textContent='本人確認中 · 画面が切り替わると選び直せます';
+  if (!chosen) fp('classList').replaceChildren(fpElement('div','fp-when','選択できる日程を読み込んでいます…'));
+  fp('fp-checking').textContent='予約画面を開いています。予約はまだ確定していません。';
+  const ms=earlyReadings();
+  readings();
+  finish({fp_choice:fpEncode(chosen),fp_month:grid.month,fp_ms:ms.concat(Date.now()).join(',')});
+}
+function scheduleTransfer() {
+  if (!waiting || submitted) return;
+  const complete=chosen && chosen.time && chosen.method;
+  // A cached SDK can finish before the browser has shown the first frame.
+  // Let the pre-SDK calendar paint first. Do not strand background WebViews
+  // that pause animation frames. A touching finger takes precedence.
+  if (!editing && paint===null && typeof requestAnimationFrame==='function') {
+    if (advanceTimer!==null) clearTimeout(advanceTimer);
+    advanceTimer=setTimeout(sendOnce,96);
+    return;
+  }
+  // When LINE is already warm, a single frame is too short to tap a day.
+  // Count from the first visible frame, including time spent preparing LINE.
+  // Never add another second after a redirect or a slow initialisation.
+  if (!editing && paint!==null && !document.hidden) {
+    const shown=fpGap(paint,(offset??navigation)+elapsed());
+    if (shown!==null && shown<1000) {
+      if (advanceTimer!==null) clearTimeout(advanceTimer);
+      advanceTimer=setTimeout(sendOnce,1000-shown);
+      return;
+    }
+  }
+  // A native time wheel can emit several input events before it is closed.
+  // Wait for focusout or an explicit continuation even with a complete draft.
+  if (timeEditing) {
+    if (advanceTimer!==null) clearTimeout(advanceTimer);
+    fp('fp-fast').hidden=false;
+    return;
+  }
+  if (!editing || complete || (chosen && fpNotice(chosen.day))) { sendOnce();return; }
+  // Never force a second tap. Allow a short pause only for an interaction
+  // already in progress when the SDK finishes. Carry partial choices too.
+  fp('fp-fast').hidden=false;
+  if (advanceTimer!==null) clearTimeout(advanceTimer);
+  advanceTimer=setTimeout(sendOnce,2600);
+}
+function fpSelect(day) {
+  if (submitted || day<today || day>last) return;
+  if (chosen?.day!==day) chosen=fpSuggestion(day,grid.groups.get(day)||[]);
+  grid.day=day;grid.month=day.slice(0,7);editing=true;timeEditing=false;
+  fpMarkDay(); detail();fpRevealDetail();scheduleTransfer();
+}
+function detail() {
+  const box=fp('classList');box.replaceChildren();
+  fpChoosePending(box,grid.groups.get(grid.day)||[],chosen,updated=>{
+    if (submitted || updated!==chosen) return;
+    editing=true;scheduleTransfer();
+  });
+}
+function renderClasses() {
+  if (submitted) return;
+  if (!grid.day) {chosen=null;timeEditing=false;}
+  grid.groups=fpGroups(today,last);
+  fpPaintGrid();
+  detail();
+}
+function editingStart(e) {
+  const tag=String(e.target?.tagName||'').toLowerCase();
+  if (!submitted && (tag==='input'||e.target?.closest?.('button'))) {
+    timeEditing=tag==='input';
+    editing=true;
+    scheduleTransfer();
+  }
+}
+pickup();
+document.body.prepend(screen);
+document.body.classList.add('fp-active');
+document.title='FATIMATA クラス予約';
+fp('status').hidden=true;
+fp('loginStatus').textContent='本人確認中';
+fp('fp-status').textContent='本人確認中 · 時刻は候補です。先に選べます';
+fp('fp-fast').onclick=sendOnce;
+screen.addEventListener('pointerdown',editingStart);
+screen.addEventListener('focusin',editingStart);
+screen.addEventListener('focusout',()=>{if (timeEditing){timeEditing=false;scheduleTransfer();}});
+window.addEventListener('pagehide',leave);
+renderClasses();
+screen.hidden=false;
+stopWatch=fpWatch('LINEの準備を開始してから');
+if (offset===null) initialAt=navigation+elapsed();
+fpNextPaint(()=>{
+  if (paint!==null || submitted) return;
+  paint=(offset??navigation)+elapsed();readings();
+  if (waiting && !editing) scheduleTransfer();
+});
+readings();
+return {
+  starting(){initStart=elapsed();readings();},
+  transfer(){
+    initialised=elapsed();
+    return new Promise(resolve=>{waiting=resolve;scheduleTransfer();});
+  },
+  failed(){
+    stopWatch();
+    submitted=true;waiting=null;
+    if (advanceTimer!==null) clearTimeout(advanceTimer);
+    screen.hidden=true;fp('status').hidden=false;
+    document.body.classList.remove('fp-active');
+  }
+};
+} catch (_) {
+  const panel=document.getElementById('early-month'); if(panel)panel.hidden=true;
+  const status=document.getElementById('status'); if(status)status.hidden=false;
+  document.body?.classList?.remove('fp-active');return null;
+}})();
   </script>
   <script src="./config.js"></script>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -168,7 +741,7 @@ function getBridgeQuery() {
   const state = query.get('liff.state') || '';
   if (state.startsWith('?') || state.startsWith('/?')) {
     const stateQuery = new URLSearchParams(state.slice(state.indexOf('?') + 1));
-    if (stateQuery.get('purpose') === 'event') return stateQuery;
+    if (stateQuery.get('purpose') === 'event' || (fpEntrance && stateQuery.get('purpose') === 'booking')) return stateQuery;
   }
   return query;
 }
@@ -191,12 +764,17 @@ async function start() {
     // Keep the existing MyPage and booking authentication behavior.
     try {
       if (!bridge.liffId) throw new Error('config');
+      if (purpose==='booking' && fpEntrance) fpEntrance.starting();
       await liff.init({liffId:bridge.liffId});
       const idToken=liff.getIDToken();
       if (!idToken) throw new Error('id_token');
-      if (purpose === 'booking') post('line_handoff',{id_token:idToken,purpose:'booking'});
+      if (purpose === 'booking') {
+        const fields=fpEntrance ? await fpEntrance.transfer() : {};
+        post('line_handoff',{id_token:idToken,purpose:'booking',...fields});
+      }
       else post('line_handoff',{id_token:idToken});
     } catch (_) {
+      if (purpose==='booking' && fpEntrance) fpEntrance.failed();
       status.textContent=purpose === 'booking' ? 'LINE本人確認を開始できませんでした。ニックネームでも予約ページを開けます。' : 'LINE本人確認を開始できませんでした。ニックネームでもマイページを開けます。';
       showNicknameFallback();
     }
