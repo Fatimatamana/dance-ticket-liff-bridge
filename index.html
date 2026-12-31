@@ -550,7 +550,30 @@ function pickup() {
     }else if(record.shown===true||fpInterval(record.paint)!==null)paint=0;
   } catch (_) { /* Private browsing or a non-matching transfer. */ }
 }
+// A separate, disposable mailbox is only for the three UI preferences.
+// No auth token, name, memo, class ID, price or test label in this request.
+function fpMakeMailbox() {
+  try {
+    if (typeof navigator?.sendBeacon!=='function' || !window.crypto?.getRandomValues) return '';
+    const bytes=window.crypto.getRandomValues(new Uint8Array(24));
+    return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  } catch (_) {return '';}
+}
+const mailbox=fpMakeMailbox();
+let sealed=false;
+function fpSealChoice() {
+  if (!mailbox || sealed || !submitted || screen.hidden) return;
+  sealed=true;
+  try {
+    const body=new URLSearchParams({route:'line_handoff',purpose:'booking',
+      fp_seal:mailbox,fp_choice:fpEncode(chosen),fp_month:grid.month});
+    // Queue at most once. A dropped or late delivery must never silently
+    // restore an earlier class. The next page handles an absent receipt.
+    navigator.sendBeacon(HANDOFF_URL,body);
+  } catch (_) { /* No retry and no fallback to a stale choice. */ }
+}
 function leave() {
+  fpSealChoice();
   releasePress();stopAdvance();
   if (primary && !submitted && initStart!==null && !screen.hidden) {
     try {
@@ -568,13 +591,14 @@ function sendOnce() {
   if (!waiting || submitted) return;
   const finish=waiting;waiting=null;submitted=true;releasePress();
   if (advanceTimer!==null) clearTimeout(advanceTimer);
-  grid.changing='transfer';
+  if(!mailbox)grid.changing='transfer';
   fp('fp-fast').hidden=true;
-  for(const item of screen.querySelectorAll('button,input')) item.disabled=true;
+  if(!mailbox)for(const item of screen.querySelectorAll('button,input')) item.disabled=true;
   fp('loginStatus').textContent='本人確認中…';
   fp('fp-status').textContent='';
-  if(!chosen)fp('classList').replaceChildren(fpElement('div','fp-when','日程を確認しています…'));
+  if(!mailbox&&!chosen)fp('classList').replaceChildren(fpElement('div','fp-when','日程を確認しています…'));
   const fields={fp_choice:fpEncode(chosen),fp_month:grid.month};
+  if(mailbox)fields.fp_box=mailbox;
   if(isProbe){
     fields.fp_run=testLabel;fields.fp_ms=earlyReadings().concat(Date.now()).join(',');
   }
@@ -582,16 +606,17 @@ function sendOnce() {
 }
 function scheduleTransfer() {
   if (!waiting || submitted || pressed) return;
-  if(buttonFocus){fp('fp-fast').hidden=false;return;}
+  if(!mailbox&&buttonFocus){fp('fp-fast').hidden=false;return;}
   const complete=chosen && chosen.time && chosen.method;
   // A cached SDK can finish before the browser has shown the first frame.
   // Let the pre-SDK calendar paint first. Do not strand background WebViews
   // that pause animation frames. A touching finger takes precedence.
-  if (!editing && paint===null && typeof requestAnimationFrame==='function') {
+  if ((mailbox||!editing) && paint===null && typeof requestAnimationFrame==='function') {
     if (advanceTimer!==null) clearTimeout(advanceTimer);
     advanceTimer=setTimeout(sendOnce,96);
     return;
   }
+  if(mailbox){sendOnce();return;}
   // When LINE is already warm, a single frame is too short to tap a day.
   // Count from the first visible frame, including time spent preparing LINE.
   // Never add another second after a redirect or a slow initialisation.
@@ -618,7 +643,7 @@ function scheduleTransfer() {
   advanceTimer=setTimeout(sendOnce,2600);
 }
 function fpSelect(day) {
-  if (submitted || day<today || day>last) return;
+  if ((submitted && (!mailbox || sealed)) || day<today || day>last) return;
   if (chosen?.day!==day) chosen=fpSuggestion(day,grid.groups.get(day)||[]);
   releasePress();buttonFocus=wheelFocus=wheelChanged=false;grid.day=day;grid.month=day.slice(0,7);editing=true;timeEditing=false;
   fpMarkDay(); detail();fpRevealDetail();scheduleTransfer();
@@ -626,14 +651,14 @@ function fpSelect(day) {
 function detail() {
   const box=fp('classList');box.replaceChildren();
   fpChoosePending(box,grid.groups.get(grid.day)||[],chosen,updated=>{
-    if (submitted || updated!==chosen) return;
+    if (updated!==chosen || submitted) return;
     if(timeEditing)wheelChanged=true;
     else {buttonFocus=false;releasePress();}
     editing=true;scheduleTransfer();
   });
 }
 function renderClasses() {
-  if (submitted) return;
+  if (submitted && (!mailbox || sealed)) return;
   if (!grid.day) {chosen=null;timeEditing=false;}
   grid.groups=fpGroups(today,last);
   fpPaintGrid();
@@ -729,7 +754,7 @@ if (offset===null) initialAt=navigation+elapsed();
 fpNextPaint(()=>{
   if (paint!==null || submitted) return;
   paint=(offset??navigation)+elapsed();
-  if (waiting && !editing) scheduleTransfer();
+  if (waiting && (mailbox || !editing)) scheduleTransfer();
 });
 
 return {
@@ -739,7 +764,7 @@ return {
     return new Promise(resolve=>{waiting=resolve;scheduleTransfer();});
   },
   failed(){
-    submitted=true;waiting=null;releasePress();
+    sealed=true;submitted=true;waiting=null;releasePress();
     if (advanceTimer!==null) clearTimeout(advanceTimer);
     screen.hidden=true;fp('status').hidden=false;
     document.body.classList.remove('fp-active');
