@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
+  <link rel="preload" as="script" href="./config.js">
+  <link rel="preload" as="script" href="https://static.line-scdn.net/liff/edge/2/sdk.js">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>FATIMATA マイページ</title>
   <style>
@@ -91,8 +93,290 @@
     </form>
     <a id="nickname-fallback" href="https://script.google.com/macros/s/AKfycbwDeDHQ8U33CFBu-CvNQOuStamyM1DFRGV1ffeuxQHpjtArT96fo71_Ksf3vrS57IW94Q/exec?page=ticket" target="_top" rel="noreferrer" hidden>ニックネームでマイページを開く</a>
   </main>
-  <!-- Booking-only controls before config and SDK. -->
-  <style>
+  <script>
+const HANDOFF_URL = 'https://script.google.com/macros/s/AKfycbwDeDHQ8U33CFBu-CvNQOuStamyM1DFRGV1ffeuxQHpjtArT96fo71_Ksf3vrS57IW94Q/exec';
+const TICKET_URL = HANDOFF_URL + '?page=ticket';
+const BOOKING_URL = HANDOFF_URL + '?page=booking';
+  </script>
+  <template id="fp-view">
+<style>
+
+  html {
+    font-size: 18px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: sans-serif;
+    padding: 18px;
+    background: #fafafa;
+    color: #222;
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+    line-height: 1.6;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+    margin-bottom: 10px;
+    line-height: 1.35;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: 0;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .subtitle {
+    color: #666;
+    font-size: 1.05rem;
+    margin-bottom: 24px;
+    line-height: 1.7;
+  }
+
+  label {
+    display: block;
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin-top: 22px;
+    margin-bottom: 8px;
+  }
+
+  select,
+  textarea {
+    width: 100%;
+    padding: 16px;
+    font-size: 1.1rem;
+    border-radius: 14px;
+    border: 1px solid #ccc;
+    background: white;
+    box-sizing: border-box;
+  }
+
+  select {
+    min-height: 58px;
+  }
+
+  textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  .section {
+    margin-top: 30px;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .booking-ticket-usage {
+    border: 1px solid #b9d6c5;
+    border-radius: 16px;
+    background: #edf6ef;
+    color: #173e2c;
+    padding: 14px;
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+  }
+
+  .booking-ticket-usage.warning {
+    border-color: #d6a83b;
+    background: #fff6db;
+    color: #684508;
+  }
+
+  .booking-ticket-usage.empty-ticket {
+    border-color: #dd9b9b;
+    background: #fff0ef;
+    color: #842727;
+  }
+
+  .booking-ticket-usage.uncertain {
+    border-color: #ccc;
+    background: #f4f4f4;
+    color: #444;
+  }
+
+  .booking-ticket-usage h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .booking-ticket-count {
+    display: block;
+    font-weight: bold;
+    font-size: 1.85rem;
+    line-height: 1.25;
+    margin: 7px 0;
+  }
+
+  .booking-ticket-usage p {
+    margin: 6px 0 0;
+    font-size: 0.95rem;
+  }
+
+  .booking-ticket-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 10px 0 4px;
+    border: 1px solid #53745e;
+    border-radius: 12px;
+    padding: 7px 10px;
+    color: #17482f;
+    background: #fff;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: underline;
+  }
+
+  .class-title {
+    font-weight: bold;
+    font-size: 1.45rem;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .meta {
+    font-size: 1.05rem;
+    color: #666;
+    line-height: 1.6;
+  }
+
+  button {
+    width: 100%;
+    padding: 18px;
+    margin-top: 14px;
+    border: none;
+    border-radius: 14px;
+    background: #111;
+    color: white;
+    font-size: 1.15rem;
+    cursor: pointer;
+    min-height: 62px;
+  }
+
+  button:disabled {
+    background: #999;
+    cursor: not-allowed;
+  }
+
+  .cancel-btn {
+    background: #777;
+  }
+
+  .message {
+    margin-top: 18px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 14px;
+    white-space: pre-line;
+    font-size: 1.05rem;
+  }
+
+  .empty {
+    padding: 18px;
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #ddd;
+    color: #666;
+    text-align: center;
+    font-size: 1.05rem;
+  }
+
+  .small-note {
+    color: #777;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-top: 10px;
+  }
+
+  input {
+  width: 100%;
+  padding: 16px;
+  font-size: 1.1rem;
+  border-radius: 14px;
+  border: 1px solid #ccc;
+  background: white;
+  box-sizing: border-box;
+}
+
+.inline-label {
+  display: block;
+  font-weight: bold;
+  font-size: 1.05rem;
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+
+.card-result {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f3f3f3;
+  font-size: 1rem;
+  font-weight: bold;
+  display: none;
+}
+
+.card-result.notice {
+  display: block;
+  background: #f3f3f3;
+  color: #333;
+}
+
+.participation-choice {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.card-result.ok {
+  display: block;
+  background: #e5f5e8;
+  color: #15692a;
+}
+
+.card-result.error {
+  display: block;
+  background: #ffe8e8;
+  color: #b00020;
+}
+
+.card-result.loading {
+  display: block;
+  background: #fff1d6;
+  color: #8a5600;
+}
+
+  @media screen and (min-width: 768px) {
+    body {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    h1 {
+      font-size: 2rem;
+    }
+
+    .class-title {
+      font-size: 1.5rem;
+    }
+  }
 /* Compact calendar for the student booking route only. */
 body.fp-active {
   --ink:#103a32; --brand:#0e5748; --sub:#526761; --line:#d4e2db; --tea:#dceee6;
@@ -263,7 +547,7 @@ body.fp-active [hidden] { display:none !important }
 @keyframes fp-dot { 50% { opacity:.28 } }
 @media(prefers-reduced-motion:reduce){ .fp-checking::before { animation:none } }
 @media(max-width:360px){ .fp-phone .fp-ways button { font-size:14px } .fp-phone .fp-other { flex-basis:100%; justify-content:flex-start } }
-  /* Never fade out a departing document. The first reply has a non-white
+/* Never fade out a departing document. The first reply has a non-white
    background and the same header and selection even before JS executes. */
 html:has(body.fp-active) { background:#edf2ee; color-scheme:light }
 .fp-phone .fp-arrival {
@@ -293,8 +577,22 @@ html:has(body.fp-active) { background:#edf2ee; color-scheme:light }
 @media(prefers-reduced-motion:reduce){
   .fp-phone .fp-arrival,.fp-phone #fp-selection[data-status="照合中"]{animation:none;background-image:none}
 }
+
+body.fp-active main.page[hidden]{display:none!important}
+#bookingCalendar .fp-date:disabled:not(.fp-off):not(.fp-info-only) {background:transparent;color:var(--sub);opacity:1;cursor:default}
+.fp-tools.fp-links,.fp-tools.fp-account,#fp-recovery{padding:13px 16px;font-size:14px}
+.fp-links a,.fp-account a,#fp-recovery a{display:block;color:var(--brand);font-weight:bold;text-align:center;text-underline-offset:3px}
+.fp-links a,.fp-account a{padding:8px}
+#fp-recovery{background:#fff4db;color:#6a4303}
+#fp-recovery a{padding:10px 0}
+#bookingCalendar .fp-title{min-height:44px}
+.fp-phone .fp-grid .fp-date{touch-action:manipulation}
+.fp-phone .fp-ways button{touch-action:manipulation}
+#fp-selection{scroll-margin-top:5px}
 </style>
-<section id="early-month" class="fp-phone" aria-label="クラス予約" hidden>
+<div id="message" class="message" style="display:none" role="status"></div>
+<aside id="fp-recovery" class="fp-tools" tabindex="-1" hidden role="alert">本人確認か日程の取得を完了できませんでした。予約は送信していません。<a id="fp-reopen">ニックネームで予約ページを開く</a></aside>
+<section id="bookingCalendar" class="fp-phone" aria-label="クラス予約" hidden>
   <div class="fp-bar">
     <div class="fp-brand">FATIMATA <span>DANCE</span></div>
     <h1>クラス予約</h1>
@@ -314,144 +612,79 @@ html:has(body.fp-active) { background:#edf2ee; color-scheme:light }
     <div class="fp-grid" id="fp-grid" role="group" aria-label="レッスン日"></div>
     <div id="fp-status" role="status" aria-live="polite"></div>
     <section id="classList" class="fp-info" aria-label="選んだクラス"></section>
-
-    <div id="fp-checking" role="status" class="fp-checking"></div>
-    <button id="fp-fast" type="button" class="fp-link" hidden>今の選択で先へ進む</button>
-
+    <div id="bookingSuccessGuidance" role="status" aria-live="polite"></div>
+    
   </div>
 </section>
+
+
+<div id="bookingArea" style="display:none">
+<div class="fp-tools fp-links"><a id="fp-tickets" href="?purpose=ticket" target="_blank" rel="noopener noreferrer">マイページ・チケット・入金報告</a></div>
+  <section class="fp-tools" id="fp-agenda" tabindex="-1">
+    <h2>あなたの参加予定</h2>
+    <div id="myBookings"></div>
+    <button type="button" class="cancel-btn" id="fp-top">カレンダーに戻る</button>
+  </section>
+
+<div class="fp-tools fp-account"><a id="fp-public">全体の参加状況を確認</a>
+<button type="button" class="cancel-btn" id="fp-logout">名前を入れ直す</button></div></div>
+  </template>
   <script>
 const fpEntrance=(function(){
-try {
 const q=new URLSearchParams(location.search);
 if (q.has('link_session') || q.has('link_error')) return null;
 const state=q.get('liff.state') || '';
 const sub=/^\/?\?/.test(state)?new URLSearchParams(state.slice(state.indexOf('?')+1)):null;
 const primary=!q.get('purpose') && sub?.get('purpose')==='booking';
 if ((q.get('purpose') || sub?.get('purpose'))!=='booking' || sub?.has('link_session') || sub?.has('link_error')) return null;
-const FP_METHODS = [
-  ['スタジオ','スタジオで受講'], ['Zoom','Zoomで受講'],
-  ['動画','今回は参加せず、レッスン動画で受講する（チケット1回使用）']
-];
-const fp = id => document.getElementById(id);
-const fpTwo = n => String(n).padStart(2,'0');
-const fpDay = t => new Date(t).toISOString().slice(0,10);
-const fpShift = (key,n) => fpDay(Date.parse(key+'T00:00:00Z') + n*86400000);
-const fpToday = () => fpDay(FP_SERVER_TIME + Math.max(0,Date.now()-FP_BOOT_TIME) + 9*3600000);
-const fpWeekday = key => new Date(key+'T00:00:00Z').getUTCDay();
-const fpDateText = key => Number(key.slice(5,7))+'月'+Number(key.slice(8))+'日（'+'日月火水木金土'[fpWeekday(key)]+'）';
-const fpClock = time => String(time || '').slice(11,16);
-const fpKey = id => String(id).replace(/[^a-zA-Z0-9_-]/g,'_');
-function fpValidTime(value) {
-  return typeof value==='string' && /^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(value)
-    && Number.isFinite(Date.parse(value+'Z')) && fpDay(Date.parse(value+'Z'))===value.slice(0,10);
-}
-function fpElement(tag,cls,text) {
-  const e=document.createElement(tag);
-  if (cls) e.className=cls;
-  if (text!=null) e.textContent=text;
-  return e;
-}
-function fpButton(label,cls,action) {
-  const e=fpElement('button',cls,label);
-  e.type='button'; e.onclick=action;
-  return e;
-}
 
-function fpNotice(key) {
-  if (key==='2027-01-02') return {kind:'off',name:'休講'};
-  if (key==='2027-01-24') return {kind:'info',name:'コラボサバールダンス',
-    place:'オリンピックセンター（予定）',
-    parts:['18:00〜19:30　基礎知識　FATIMATA','19:30〜21:00　実践　Fallou seck']};
-  return null;
-}
-function fpGroups(today,last) {
-  const groups=new Map();
-  const add=(day,x)=>{if(!groups.has(day))groups.set(day,[]);groups.get(day).push(x);};
-  const rows=grid.phase==='handoff' ? fpShortlist(today,last,FP_HINTS).map(startTime=>({startTime,hint:true}))
-    : grid.phase==='ready' || grid.phase==='reading' ? classes : [];
-  for (const row of rows) {
-    if (!row || !fpValidTime(row.startTime)) continue;
-    const day=row.startTime.slice(0,10);
-    if (day<today || day>last || fpNotice(day)) continue;
-    add(day,row);
+const pane=document.getElementById('fp-view');
+const lead=document.querySelector('main.page');
+lead.hidden=true;document.body.prepend(pane.content.cloneNode(true));
+document.title='FATIMATA クラス予約';
+const STUDENT_BOOKING_PAYMENT_URL_=HANDOFF_URL+'?page=payment';
+document.getElementById('fp-public').href=HANDOFF_URL+'?page=public';
+document.getElementById('fp-reopen').href=BOOKING_URL;
+// A fixed-origin connection hint only. No URL path, account, token, script
+// fetch, page navigation or extra Apps Script execution.
+try{
+  if(document.head){
+    const link=document.createElement('link');
+    link.rel='preconnect';
+    link.href='https://script.google.com';
+    document.head.appendChild(link);
   }
-  for (const list of groups.values()) list.sort((a,b)=>a.startTime.localeCompare(b.startTime));
-  if (grid.phase==='handoff') {
-    for (const key of ['2027-01-02','2027-01-24']) {
-      if (today<=key && key<=last) add(key,fpNotice(key));
-    }
-  }
-  return groups;
-}
+}catch(_){ /* An ignored hint has no bearing on authentication. */ }
 
-function fpRevealDetail() {
-  const box=fp('classList');
-  if (!box || !box.getBoundingClientRect || !box.scrollIntoView) return;
-  // Keep the day and CTA in view without jumping if both fit already.
-  const viewport=window.visualViewport ? window.visualViewport.height : window.innerHeight;
-  if (box.getBoundingClientRect().bottom>viewport) box.scrollIntoView({block:'nearest',behavior:'auto'});
-}
-function fpMarkDay() {
-  for (const e of fp('fp-grid').querySelectorAll('button')) e.setAttribute('aria-pressed',String(e.dataset.day===grid.day));
-}
 
-function fpMonthButtons() {
-  const [year,month]=grid.month.split('-').map(Number);
-  for (const [id,delta] of [['fp-prev',-1],['fp-next',1]]) {
-    const months=Array.from(new Set([...grid.groups.keys()].map(k=>k.slice(0,7)))).sort();
-    const button=fp(id), target=grid.phase==='ready'
-      ? (delta===1 ? months.find(m=>m>grid.month) : months.reverse().find(m=>m<grid.month))
-      : fpDay(Date.UTC(year,month-1+delta,1)).slice(0,7);
-    const within=!!target && target>=fpToday().slice(0,7) && target<=fpShift(fpToday(),31).slice(0,7);
-    button.disabled=!!grid.changing || !within || grid.phase==='error';
-    button.onclick=()=>{
-      if (button.disabled || grid.changing) return;
-      grid.manualMonth=true;grid.month=target;
-      grid.day=''; grid.id=''; grid.wanted='';
-      renderClasses();
-    };
-  }
+async function request(intent, fields) {
+  // Body only. Never append identifiers to a URL, log them, or retry a POST.
+  const form = new URLSearchParams({route:'line_handoff',purpose:'booking',fp_calendar:'1',intent,...fields});
+  const stop = new AbortController();
+  const timer = setTimeout(()=>stop.abort(), intent==='open'?45000:65000);
+  try {
+    const response = await fetch(HANDOFF_URL, {
+      method:'POST',body:form,mode:'cors',credentials:'omit',cache:'no-store',
+      referrerPolicy:'no-referrer',redirect:'follow',signal:stop.signal
+    });
+    if (!response.ok || !/^application\/json\b/i.test(response.headers.get('Content-Type')||'')) throw Error('UNAVAILABLE');
+    const result = await response.json();
+    if (result?.v!==1 || result.ok!==true) throw Error('UNAVAILABLE');
+    return result.value;
+  } finally { clearTimeout(timer); }
 }
-
-function fpTopic(){return "";}
-function fpLabel(c) {
-  return c.kind ? c.name : c.cancelledByHost ? '休講' : bookedClassIds.has(c.classId) ? '予約済' : fpClock(c.startTime);
-}
-function fpPaintGrid() {
-  const [year,month]=grid.month.split('-').map(Number);
-  fp('fp-month').textContent=year+'年 '+month+'月';
-  fpMonthButtons();
-  const body=fp('fp-grid'), today=fpToday(), last=fpShift(today,31);
-  body.replaceChildren();
-  const pad=(new Date(Date.UTC(year,month-1,1)).getUTCDay()+6)%7;
-  for(let i=0;i<pad;i++)body.append(fpElement('span'));
-  const count=new Date(Date.UTC(year,month,0)).getUTCDate();
-  for(let day=1;day<=count;day++){
-    const key=grid.month+'-'+fpTwo(day),rows=grid.groups.get(key)||[],first=rows[0];
-    const waiting=grid.phase==='handoff' && key>=today && key<=last;
-    const active=rows.length>0||waiting;
-    const cell=active ? fpButton('','fp-date',()=>fpSelect(key,'')) : fpElement('div','fp-date');
-    cell.append(fpElement('span','',String(day)));
-    if (key===today) cell.setAttribute('aria-current','date');
-    if (active) {
-      cell.dataset.day=key;cell.disabled=!!grid.changing;
-      cell.setAttribute('aria-controls','classList');
-      cell.setAttribute('aria-label',fpDateText(key)+' '+(rows.length ? rows.map(c=>
-        c.kind ? c.name+' 案内のみ' : [fpClock(c.startTime),c.className,fpTopic(c),fpLabel(c)===fpClock(c.startTime)?'':fpLabel(c)].filter(Boolean).join(' ')
-      ).join('、') : '日程確認中'));
-      if (!first) cell.classList.add('fp-wait');
-      else if(first.kind==='info')cell.classList.add('fp-info-only');
-      else if(first.kind==='off'||rows.every(c=>c.cancelledByHost))cell.classList.add('fp-off');
-      else if(rows.every(c=>bookedClassIds.has(c.classId)))cell.classList.add('fp-booked');
-    }
-    const label=!first?'':first.kind==='info'?'案内':rows.length>1?rows.length+'枠':fpLabel(first);
-    cell.append(fpElement('small','',label));
-    body.append(cell);
-  }
-  fpMarkDay();
-}
-
+ let classes = [];
+ let currentCancellationNotices = [];
+let selectedStudentId = '';
+let selectedDisplayName = '';
+let studentBookingSessionToken = '';
+let studentBookingLoginRequest = 0;
+let bookedClassIds = new Set();
+let currentBookings = [];
+let studentBookingOperationIds = new Map();
+let studentBookingOverviewRequest = 0;
+let FP_SERVER_TIME=Date.now(),FP_BOOT_TIME=FP_SERVER_TIME;
+const FP_HINTS=[];
 // Untrusted, transient UI intent. No person, session, class id, price,
 // memo or operation. Neither the router nor the API treats it as a booking.
 function fpIntent(value) {
@@ -500,7 +733,7 @@ function fpSelection(p,checking) {
 function fpChoosePending(box,rows,p,change) {
   if (!p) {
     box.append(fpElement('div','fp-when','日付を選んでください'),
-      fpElement('div','fp-note','日付と受講方法を選ぶと、最新の日程を確認します。'));
+      fpElement('div','fp-note','確認中も、時間と受講方法を選べます。'));
     return;
   }
   const notice=fpNotice(p.day);
@@ -530,7 +763,7 @@ function fpChoosePending(box,rows,p,change) {
     const summary=[p.time, p.method?FP_METHODS[FP_WAYS.indexOf(p.method)][0]:''].filter(Boolean).join(' ・ ');
     note.textContent=(summary?summary+'　':'')+
       (p.method==='archive_lesson'?'当日は参加せず、動画で受講（チケット1回分）。':'')+
-      (!p.time?'時刻を選んでください。':!p.method?'受講方法を選んでください。':'まだ予約は確定していません。');
+      (!p.time?'時刻を選んでください。':!p.method?'受講方法を選んでください。':'日程を確認中です。まだ予約は確定していません。');
   }
   const field=fpElement('input','fp-custom');
   field.type='time';field.step='60';field.setAttribute('aria-label','別の開始時刻を指定');
@@ -538,17 +771,17 @@ function fpChoosePending(box,rows,p,change) {
   other.append(field);
   field.oninput=()=>{
     p.time=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(field.value)?field.value:'';
-    reflect();change(p);
+    reflect();change(p,'time');
   };
   for (const time of times) {
-    const item=fpButton(time,'',()=>{field.value='';p.time=time;reflect();change(p);});
+    const item=fpButton(time,'',()=>{field.value='';p.time=time;reflect();change(p,'time');});
     line.append(item);
   }
   // If we already have a timetable, show its buttons only. A free choice is
   // useful on a cold date with no known starts, never as added inventory.
   if (!slots.length || (p.time && !slots.includes(p.time))) line.append(other);
   FP_METHODS.forEach(([label,full],i)=>{
-    const b=fpButton(label,'',()=>{p.method=FP_WAYS[i];reflect();change(p);});
+    const b=fpButton(label,'',()=>{p.method=FP_WAYS[i];reflect();change(p,'method');});
     b.setAttribute('aria-label',full);method.append(b);
   });
   reflect();
@@ -569,113 +802,1080 @@ function fpInterval(n) {
 function fpGap(a,b) {
   return Number.isSafeInteger(a)&&Number.isSafeInteger(b)?fpInterval(b-a):null;
 }
-function fpNextPaint(fn) {
-  // The second frame is a paint opportunity, not a physical screen reading.
-  if (typeof requestAnimationFrame==='function') {
-    requestAnimationFrame(()=>requestAnimationFrame(()=>fn()));
+const testLabel=(primary?sub:q)?.get('fp_run')||'';
+const fpTest=(primary?sub:q)?.has('fp_run')===true;
+const FP_BOOTSTRAP={test:fpTest};
+const fpTimes=fpTest?{start:fpNow(),transfer:0,closed:false}:null;
+function fpTrack(k){
+  if(fpTimes&&!fpTimes.closed&&fpTimes[k]===undefined)fpTimes[k]=fpNow();
+}
+function fpSendSample(kind,fields){
+  if(!FP_BOOTSTRAP.sample||!fpTimes||fpTimes.closed||fpTimes[kind+'Sent'])return;
+  fpTimes[kind+'Sent']=true;
+  try{
+    rpc.withSuccessHandler(()=>{}).withFailureHandler(()=>{})
+      .recordBookingSample(FP_BOOTSTRAP.sample,kind,fields);
+  }catch(_){ /* Optional. Never delay or retry. */ }
+}
+function fpReadyMeter(){
+  const m=fpTimes;
+  if(!m||m.closed||m.uiSent||grid.phase!=='ready')return;
+  fpTrack('ready');
+  if(grid.id && !grid.changing && !grid.conflict && fp('bookingButton_'+fpKey(grid.id)))fpTrack('button');
+  const wait=null,recv=null; // No second document navigation.
+  fpSendSample('ui',[m.transfer,fpGap(m.start,m.controls),fpGap(m.start,m.ready),
+    fpGap(m.start,m.button),fpGap(m.request,m.response),wait,recv]);
+}
+
+// Early selection is a preference, not an operation. Bind it to EXACTLY one
+// authoritative, still-open row, only after login and the inventory check.
+function fpClearIntent() {
+  grid.intent=null; grid.binding=null; grid.conflict='';
+}
+function fpRestoreChoice(value=FP_BOOTSTRAP) {
+  const p=fpIntent(value?.choice),month=value?.month;
+  const today=fpToday(),last=fpShift(today,31);
+  if (month && month>=today.slice(0,7) && month<=last.slice(0,7)) {
+    grid.month=month;grid.manualMonth=true;
+  }
+  if (!p) return;
+  grid.intent=p;grid.wanted=p.day;
+  if (p.day>=today && p.day<=last) grid.month=p.day.slice(0,7);
+}
+function fpResolveIntent(rows) {
+  const p=grid.intent || grid.binding;
+  if (!p || grid.phase!=='ready') return;
+  grid.conflict='';grid.id='';
+  if (p.day!==grid.day || p.day<fpToday() || p.day>fpShift(fpToday(),31)) {
+    grid.conflict='選んだ日が受付期間外になりました。日付を選び直してください。';
+    return;
+  }
+  if (fpNotice(p.day)) { fpClearIntent(); return; }
+  const options=rows.filter(x=>x.classId&&!x.kind&&!x.hint);
+  const matches=options.filter(x=>fpClock(x.startTime)===p.time);
+  if (!p.time || matches.length!==1 || (p.id && matches[0].classId!==p.id)) {
+    const label=fpDateText(p.day)+(p.time?' '+p.time:'');
+    grid.conflict=!options.length?label+' に予約できるクラスはありません。':
+      !p.time?'受講するクラスを選んでください。':
+      matches.length>1?label+' に複数のクラスがあります。クラスを選んでください。':
+      label+' の日程が変わりました。時間を選び直してください。';
+    return;
+  }
+  const selected=matches[0];
+  grid.id=selected.classId;
+  grid.binding={id:grid.id,day:p.day,time:p.time};
+  if (grid.intent && !selected.cancelledByHost && !bookedClassIds.has(grid.id)) {
+    const index=FP_WAYS.indexOf(p.method);
+    if (index>=0) grid.drafts.set(grid.id,{index,memo:'',expanded:false});
+  }
+  grid.intent=null;
+}
+function fpOfferChoices(box,rows) {
+  box.append(fpElement('div','fp-alert',grid.conflict));
+  if (grid.day!==grid.wanted) return;
+  for (const x of rows) {
+    if (!x.classId || x.kind || x.hint) continue;
+    const off=x.cancelledByHost?'休講':bookedClassIds.has(x.classId)?'予約済み':'';
+    const label=[fpClock(x.startTime),x.className,x.location,off].filter(Boolean).join('　');
+    const b=fpButton(label,'fp-pick-again',()=>fpSelect(grid.day,x.classId));
+    b.disabled=!!off||!!grid.changing;
+    box.append(b);
   }
 }
-const FP_BOOT_TIME=Date.now(),FP_SERVER_TIME=FP_BOOT_TIME;
-const initial=fpNow();
-const screen=fp('early-month');
-const testLabel=(primary?sub:q)?.get('fp_run')||'',isProbe=/^[a-f0-9]{32}$/.test(testLabel);
-const grid={phase:'handoff',month:'',wanted:'',day:'',changing:'',groups:new Map()};
-const bookedClassIds=new Set();
-const FP_HINTS=[];
-let chosen=null,submitted=false,editing=false,timeEditing=false,waiting=null,advanceTimer=null;
-const navigation=initial>=0 && initial<900000?initial:0;
-let initialAt=navigation,offset=null,paint=null,initStart=null,initialised=null;
-const previous='dct.booking.redirect.v1';
-const elapsed=()=>fpGap(initial,fpNow());
-const today=fpToday(),last=fpShift(today,31);
-grid.month=(fpNextStart(false)||fpShift(today,15)).slice(0,7);
-// The SDK may replace the document on its primary redirect. Use a one-hop,
-// tab-only envelope on that transition alone. Never persist auth data. A
-// denied storage API cannot block login or create a booking.
-function pickup() {
+function fpWhileWaiting(box,status,rows) {
+  status.textContent='';
+  box.setAttribute('aria-busy','false');
+  const p=grid.intent;
+  if (p && (p.day<fpToday() || p.day>fpShift(fpToday(),31))) {
+    box.append(fpElement('div','fp-alert','選んだ日が受付期間外です。日付を選び直してください。'));
+    return;
+  }
+  if(!p && fpOfferNext(box))return;
+  fpChoosePending(box,rows,p,(next,field)=>{
+    if (grid.phase==='handoff' && p===grid.intent){
+      grid.editedHere=true;grid.intent=next;
+      fpSelection(next,true);
+      if(field==='time')grid.editedTime=true;
+      if(field==='method')grid.editedMethod=true;
+    }
+  });
+
+}
+
+// DCT schedule fields are Tokyo wall times. Work in day keys throughout;
+// browser timezone and DST must not move a lesson to a different day.
+const FP_METHODS = [
+  ['スタジオ','スタジオで受講'], ['Zoom','Zoomで受講'],
+  ['動画','今回は参加せず、レッスン動画で受講する（チケット1回使用）']
+];
+const fp = id => document.getElementById(id);
+const fpTwo = n => String(n).padStart(2,'0');
+const fpDay = t => new Date(t).toISOString().slice(0,10);
+const fpShift = (key,n) => fpDay(Date.parse(key+'T00:00:00Z') + n*86400000);
+const fpToday = () => fpDay(FP_SERVER_TIME + Math.max(0,Date.now()-FP_BOOT_TIME) + 9*3600000);
+const fpWeekday = key => new Date(key+'T00:00:00Z').getUTCDay();
+const fpDateText = key => Number(key.slice(5,7))+'月'+Number(key.slice(8))+'日（'+'日月火水木金土'[fpWeekday(key)]+'）';
+const fpClock = time => String(time || '').slice(11,16);
+const fpKey = id => String(id).replace(/[^a-zA-Z0-9_-]/g,'_');
+function fpValidTime(value) {
+  return typeof value==='string' && /^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(value)
+    && Number.isFinite(Date.parse(value+'Z')) && fpDay(Date.parse(value+'Z'))===value.slice(0,10);
+}
+function fpElement(tag,cls,text) {
+  const e=document.createElement(tag);
+  if (cls) e.className=cls;
+  if (text!=null) e.textContent=text;
+  return e;
+}
+function fpButton(label,cls,action) {
+  const e=fpElement('button',cls,label);
+  e.type='button'; e.onclick=action;
+  return e;
+}
+function fpEmptyState() {
+  return {phase:'off',month:'',day:'',id:'',wanted:'',manualMonth:false,groups:new Map(),drafts:new Map(),
+    changing:'',ticketStarted:false,canonical:false,uncertainCancellations:new Set()};
+}
+let grid=fpEmptyState();
+
+// Ephemeral, display-only. Start both clocks BEFORE the authenticated read.
+// This includes server and transport time. Never persist a session or quote.
+let fpReviewWindow=null, fpReviewEpoch=0;
+const FP_REVIEW_MAX_MS=30000;
+function fpDiscardEstimates(){
+  fpReviewWindow=null;
+  ++fpReviewEpoch;
+}
+if(typeof window.addEventListener==='function')window.addEventListener('pagehide',fpDiscardEstimates);
+if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)fpDiscardEstimates();
+});
+function fpReviewStart(){
+  return {wall:Date.now(),mono:fpNow(),epoch:fpReviewEpoch};
+}
+function fpReviewFresh(record){
+  if(!record || record.epoch!==fpReviewEpoch || document.hidden) return false;
+  const wall=fpGap(record.wall,Date.now()),mono=fpGap(record.mono,fpNow());
+  return wall!==null && mono!==null && Math.max(wall,mono)<FP_REVIEW_MAX_MS &&
+    Math.abs(wall-mono)<1500;
+}
+function fpRememberEstimates(a,started){
+  if(!fpReviewFresh(started) || !grid.canonical || grid.phase!=='ready' ||
+     !Array.isArray(a.estimates) || !a.estimates.length || a.estimates.length>24 ||
+     a.classes!==classes || !studentBookingSessionToken || !selectedStudentId) return;
+  const offers=new Map();
+  for(const row of a.estimates){
+    if(!row || !row.id || offers.has(row.id) || bookedClassIds.has(row.id))return;
+    const c=classes.find(x=>x.classId===row.id);
+    if(!c || c.cancelledByHost || c.hint || c.kind)return;
+    const {classDate,scheduleLabel,scheduleToken,generation,usable,extraFee,ticketLabel}=row;
+    const shared={classDate,scheduleLabel,scheduleToken,generation};
+    const visit={...shared,usable,extraFee,ticketLabel};
+    if(row.lastUse===true){visit.lowTicket=true;visit.usableTotalRemaining=1;}
+    if(row.invited===true)visit.invited=true;
+    if(row.settlementReview===true)visit.settlementReview=true;
+    const archive={...shared,usable:false,extraFee:0,ticketLabel:'',requiresConfirmationDate:true};
+    offers.set(row.id,{c,visit,archive});
+  }
+  fpReviewWindow={...started,offers,owner:selectedStudentId,token:studentBookingSessionToken,day:fpToday()};
+}
+function fpSameEstimate(c,p){
   try {
-    const raw=sessionStorage.getItem(previous);
-    if (!raw) return;
-    sessionStorage.removeItem(previous);
-    if (primary || raw.length>190 || !document.referrer ||
-        new URL(document.referrer).origin!==location.origin) return;
-    const record=JSON.parse(raw);
-    const age=fpGap(record.leave,Date.now());
-    if(age===null||age>45000)return;
-    const intent=fpIntent(record.choice);
-    if (intent && intent.day>=today && intent.day<=last) {
-      chosen=intent;grid.day=intent.day;grid.month=intent.day.slice(0,7);editing=!fpNotice(intent.day);
-    } else if (record.month>=today.slice(0,7) && record.month<=last.slice(0,7) &&
-        typeof record.month==='string' && /^\d{4}-\d\d$/.test(record.month)) grid.month=record.month;
-    if(isProbe&&fpInterval(record.first)!==null&&fpInterval(record.before)!==null&&record.before<=180000){
-      initialAt=record.first;paint=fpInterval(record.paint);offset=record.before+age;
-    }else if(record.shown===true||fpInterval(record.paint)!==null)paint=0;
-  } catch (_) { /* Private browsing or a non-matching transfer. */ }
+    const data=JSON.parse(p.scheduleToken);
+    if(!Array.isArray(data)||data.length!==2)return false;
+    const [lesson,revision]=data;
+    if(revision!==null&&(!Number.isSafeInteger(revision)||revision<1))return false;
+    return lesson.id===c.classId && lesson.type==='regular' && lesson.status==='open' &&
+      lesson.at===c.startTime && lesson.ends===c.endTime && lesson.name===c.className &&
+      (lesson.location||'')===(c.location||'') &&
+      p.scheduleLabel===[c.startTime.replace('T',' '),c.endTime?.slice(11),c.className,c.location].filter(Boolean).join(' / ');
+  } catch (_) {return false;}
 }
-function leave() {
-  releasePress();stopAdvance();
-  if (primary && !submitted && initStart!==null && !screen.hidden) {
-    try {
-      sessionStorage.setItem(previous,JSON.stringify({choice:fpEncode(chosen),month:grid.month,
-        ...(isProbe?{first:initialAt,paint,before:navigation+elapsed()}:{shown:paint!==null}),leave:Date.now()}));
-    } catch (_) { /* Only this optional SDK-redirect convenience is unavailable. */ }
+function fpEstimate(id,method){
+  const w=fpReviewWindow;
+  if(!w || !fpReviewFresh(w) || w.owner!==selectedStudentId || w.token!==studentBookingSessionToken ||
+      w.day!==fpToday() || !grid.canonical || grid.phase!=='ready' || grid.conflict || grid.intent ||
+      bookedClassIds.has(id))return null;
+  const row=w.offers.get(id), c=fpCurrent(),i=FP_METHODS.findIndex(x=>x[1]===method);
+  if(!c || !row || c!==row.c || c.classId!==id || c.cancelledByHost || i<0 || i>2)return null;
+  const p=i===2?row.archive:row.visit;
+  if(!p || !Number.isSafeInteger(p.generation) || p.generation<0 ||
+     typeof p.scheduleToken!=='string' || !p.scheduleToken.trim() ||
+     !fpSameEstimate(c,p) ||
+     typeof p.classDate!=='string' || p.classDate.replaceAll('/','-')!==grid.day ||
+     typeof p.usable!=='boolean' || !Number.isSafeInteger(p.extraFee) || p.extraFee<0 ||
+     typeof p.ticketLabel!=='string' || (i===2)!==(p.requiresConfirmationDate===true))return null;
+  return p;
+}
+
+function fpScroll(target) {
+  if (target && typeof target.scrollIntoView==='function') target.scrollIntoView({block:'start',behavior:'auto'});
+}
+function openCalendar_() {
+  document.body.classList.add('fp-active');
+  fp('bookingCalendar').hidden=false;
+  fp('loginStatus').textContent=fpTest?'計測用・送信なし':selectedDisplayName ? selectedDisplayName+' さん' : '本人確認中…';
+  fp('fp-plans').onclick=()=>{fp('fp-agenda').focus();fpScroll(fp('fp-agenda'));};
+  fp('fp-top').onclick=()=>fpScroll(fp('bookingCalendar'));
+}
+function startCalendar_() {
+  grid.phase='handoff';
+  if(fpTimes)fpTimes.closed=false;
+  openCalendar_();
+  renderClasses();
+}
+function fpValidPlans(rows) {
+  if (!Array.isArray(rows)) return false;
+  const classesSeen=new Set(), idsSeen=new Set();
+  for(const b of rows){
+    if (!b || typeof b.classId!=='string' || !b.classId.trim() || classesSeen.has(b.classId) ||
+        typeof b.bookingId!=='string' || !b.bookingId.trim() || idsSeen.has(b.bookingId)) return false;
+    classesSeen.add(b.classId); idsSeen.add(b.bookingId);
+  }
+  return true;
+}
+// Only a positive, verified create/recovery result can supply a receipt.
+// Keep it visible until the matching list row arrives. Never invent a
+// generation for cancellation or let a late read unlock another request.
+function fpWithReceipts(plans) {
+  const merged=plans.slice();
+  for (const row of currentBookings) {
+    if (row.fpReceipt && !merged.some(b=>b.classId===row.classId || b.bookingId===row.bookingId)) merged.push(row);
+  }
+  return merged;
+}
+function fpSaved(classId,bookingId) {
+  const row=fpCurrent();
+  if (row && row.classId===classId && !bookedClassIds.has(classId)) {
+    currentBookings=currentBookings.concat({...row,bookingId,fpReceipt:true});
+  }
+  bookedClassIds.add(classId);
+  grid.wanted=grid.day;
+  grid.drafts.delete(classId);
+  fpBusy('');
+  renderMyBookings(currentBookings);
+  fpPaintGrid();
+}
+function fpRefreshed(plans,classId) {
+  currentBookings=fpWithReceipts(plans);
+  bookedClassIds=new Set(currentBookings.map(b=>b.classId));
+  renderMyBookings(currentBookings);
+  fpPaintGrid();
+  if (!grid.changing && grid.id===classId) fpRenderDetail();
+}
+function fpValidAgenda(a) {
+  if (!a || !Array.isArray(a.classes) || !Array.isArray(a.bookings) || !Array.isArray(a.cancellationNotices)) return false;
+  const ids=new Set();
+  for (const x of a.classes) {
+    if (!x || typeof x.classId!=='string' || !x.classId.trim() || ids.has(x.classId) || !fpValidTime(x.startTime)) return false;
+    ids.add(x.classId);
+  }
+  return fpValidPlans(a.bookings)
+    && a.cancellationNotices.every(n=>n && typeof n.classId==='string' && n.classId);
+}
+function fpReadError() {
+  fpDiscardEstimates();
+  grid.phase='error'; grid.groups.clear();
+  fp('fp-plans').hidden=true;
+  fp('myBookings').textContent='参加予定を確認できていません。';
+  renderClasses();
+}
+function fpApply(a,canonical=true) {
+  fpReviewWindow=null;
+  if (!fpValidAgenda(a)) { fpReadError(); return; }
+  classes=a.classes;
+  grid.canonical=canonical;
+  currentBookings=fpWithReceipts(a.bookings);
+  currentCancellationNotices=a.cancellationNotices;
+  bookedClassIds=new Set(currentBookings.map(b=>b.classId));
+  if (!grid.wanted && !grid.manualMonth) grid.month='';
+  grid.phase='ready';
+  fp('fp-plans').hidden=fpTest;
+  renderMyBookings(currentBookings);
+  renderClasses();
+  if (grid.wanted) fpRevealDetail();
+  fpReadyMeter();
+}
+function loadMyBookings() {
+  const token=studentBookingSessionToken;
+  if (!token || grid.changing || grid.phase==='reading') return;
+  fpDiscardEstimates();
+
+  const request=++studentBookingOverviewRequest;
+  const current=()=>token===studentBookingSessionToken && request===studentBookingOverviewRequest;
+  grid.phase='reading';
+  fp('fp-plans').hidden=true;
+  fp('myBookings').textContent='参加予定を確認しています…';
+  renderClasses();
+  rpc.withSuccessHandler(result=>{
+    if (!current()) return;
+
+    // Older routes returned classes separately in the authenticated response.
+    const canonical=!!result && Object.prototype.hasOwnProperty.call(result,'classes');
+    if (result && !canonical && !grid.canonical && Array.isArray(classes)) result.classes=classes;
+    fpApply(result,canonical);
+  }).withFailureHandler(()=>{if(current())fpReadError();}).getStudentBookingDeferredBySession(token);
+}
+
+// These dated notices are presentation only. They have no booking ID or
+// action, expire with the 31-day window and cannot create an inventory row.
+function fpNotice(key) {
+  if (key==='2027-01-02') return {kind:'off',name:'休講'};
+  if (key==='2027-01-24') return {kind:'info',name:'コラボサバールダンス',
+    place:'オリンピックセンター（予定）',
+    parts:['18:00〜19:30　基礎知識　FATIMATA','19:30〜21:00　実践　Fallou seck']};
+  return null;
+}
+function fpGroups(today,last) {
+  const groups=new Map();
+  const add=(day,x)=>{if(!groups.has(day))groups.set(day,[]);groups.get(day).push(x);};
+  const rows=grid.phase==='handoff' ? fpShortlist(today,last,FP_HINTS).map(startTime=>({startTime,hint:true}))
+    : grid.phase==='ready' || grid.phase==='reading' ? classes : [];
+  for (const row of rows) {
+    if (!row || !fpValidTime(row.startTime)) continue;
+    const day=row.startTime.slice(0,10);
+    if (day<today || day>last || fpNotice(day)) continue;
+    add(day,row);
+  }
+  for (const list of groups.values()) list.sort((a,b)=>a.startTime.localeCompare(b.startTime));
+  if (grid.phase==='ready' || grid.phase==='handoff') {
+    for (const key of ['2027-01-02','2027-01-24']) {
+      if (today<=key && key<=last) add(key,fpNotice(key));
+    }
+  }
+  return groups;
+}
+function fpPreferred(keys) {
+  const rows=k=>grid.groups.get(k);
+  return keys.find(k=>rows(k).some(c=>!c.kind && !c.cancelledByHost && !bookedClassIds.has(c.classId)))
+    || keys.find(k=>rows(k).some(c=>!c.kind)) || keys[0] || '';
+}
+function fpCurrent() {
+  const rows=grid.groups.get(grid.day)||[];
+  return rows.find(c=>c.classId && c.classId===grid.id) || rows[0];
+}
+function fpSelect(day,id) {
+  if (grid.changing) return;
+  const list=grid.groups.get(day)||[];
+  if (grid.phase==='handoff') {
+    grid.editedHere=true;grid.needsDay='';
+    if (grid.intent?.day!==day){grid.editedTime=grid.editedMethod=false;grid.intent=fpSuggestion(day,list);}
+  } else if (grid.phase==='ready') {
+    grid.needsDay='';
+    if (!id && grid.conflict && grid.wanted===day) { fpRevealDetail(); return; }
+    if (grid.conflict && grid.intent?.day===day && id && list.some(x=>x.classId===id)) {
+      const index=FP_WAYS.indexOf(grid.intent.method);
+      if (index>=0 && !grid.drafts.has(id)) grid.drafts.set(id,{index,memo:'',expanded:false});
+    }
+    fpClearIntent();
+  } else return;
+  const pick=list.find(x=>x.classId===id) || list.find(x=>!x.cancelledByHost && !bookedClassIds.has(x.classId)) || list[0];
+  grid.day=day; grid.wanted=day; grid.month=day.slice(0,7);
+  grid.id=pick && pick.classId || '';
+  if (grid.phase==='ready' && grid.id) {
+    grid.binding={id:grid.id,day,time:fpClock(pick.startTime)};
+  }
+  fpMarkDay();
+  fpRenderDetail();
+  fpReadyMeter();
+  fpRevealDetail();
+}
+function fpRevealDetail() {
+  const box=fp('classList');
+  if (!box || !box.getBoundingClientRect || !box.scrollIntoView) return;
+  // Keep the day and CTA in view without jumping if both fit already.
+  const viewport=window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  if (box.getBoundingClientRect().bottom>viewport) box.scrollIntoView({block:'nearest',behavior:'auto'});
+}
+function fpMarkDay() {
+  for (const e of fp('fp-grid').querySelectorAll('button')) e.setAttribute('aria-pressed',String(e.dataset.day===grid.day));
+}
+function fpBusy(value) {
+  if(value==='saving'||value==='cancel')fpDiscardEstimates();
+  grid.changing=value;
+  for (const el of document.querySelectorAll('#fp-grid button,.fp-time button,.fp-ways button,#fp-logout,.fp-cancel,.fp-info textarea'))
+    el.disabled=!!value || el.dataset.uncertain==='true' || (!!el.dataset.day && !grid.groups.has(el.dataset.day));
+  fpMonthButtons();
+}
+function fpMonthButtons() {
+  const [year,month]=grid.month.split('-').map(Number);
+  for (const [id,delta] of [['fp-prev',-1],['fp-next',1]]) {
+    const months=Array.from(new Set([...grid.groups.keys()].map(k=>k.slice(0,7)))).sort();
+    const button=fp(id), target=grid.phase==='ready'
+      ? (delta===1 ? months.find(m=>m>grid.month) : months.reverse().find(m=>m<grid.month))
+      : fpDay(Date.UTC(year,month-1+delta,1)).slice(0,7);
+    const within=!!target && target>=fpToday().slice(0,7) && target<=fpShift(fpToday(),31).slice(0,7);
+    button.disabled=!!grid.changing || !within || grid.phase==='error';
+    button.onclick=()=>{
+      if (button.disabled || grid.changing) return;
+      if(grid.phase==='handoff'){grid.editedHere=true;grid.needsDay='日付を選んでください';}
+      fpClearIntent();grid.manualMonth=true;grid.month=target;
+      grid.day=''; grid.id=''; grid.wanted='';
+      renderClasses();
+    };
   }
 }
-function earlyReadings() {
-  const leading=offset ?? navigation;
-  return [initialAt,paint,initStart==null?null:leading+initStart,fpGap(initStart,initialised),
-    fpGap(initialised,elapsed()),leading+elapsed()];
+function fpTopic(c) {
+  // Owner-supplied subtitle only for this existing Yoc session. A rename
+  // or move in the authoritative schedule automatically retires the subtitle.
+  return c.classId==='20270117-1030' && c.startTime.slice(0,16)==='2027-01-17T10:30'
+    && c.className==='アフロビーツ超初心者（Yoc担当）' ? 'ナイジャスタイル' : '';
 }
-function sendOnce() {
-  if (!waiting || submitted) return;
-  const finish=waiting;waiting=null;submitted=true;releasePress();
-  if (advanceTimer!==null) clearTimeout(advanceTimer);
-  grid.changing='transfer';
-  fpSelection(chosen,true);
-  if(chosen && !fpNotice(chosen.day))fp('fp-checking').textContent='次の画面で選び直せます。';
-  fp('fp-fast').hidden=true;
-  for(const item of screen.querySelectorAll('button,input')) item.disabled=true;
-  fp('loginStatus').textContent='本人確認中…';
-  fp('fp-status').textContent='';
-  if(!chosen)fp('classList').replaceChildren(fpElement('div','fp-when','日程を確認しています…'));
-  const fields={fp_choice:fpEncode(chosen),fp_month:grid.month};
-  if(isProbe){
-    fields.fp_run=testLabel;fields.fp_ms=earlyReadings().concat(Date.now()).join(',');
+function fpLabel(c) {
+  return c.kind ? c.name : c.cancelledByHost ? '休講' : bookedClassIds.has(c.classId) ? '予約済' : fpClock(c.startTime);
+}
+function fpPaintGrid() {
+  const [year,month]=grid.month.split('-').map(Number);
+  fp('fp-month').textContent=year+'年 '+month+'月';
+  fpMonthButtons();
+  const body=fp('fp-grid'), today=fpToday(), last=fpShift(today,31);
+  const redraw=body.dataset.month!==grid.month;
+  if(redraw){body.dataset.month=grid.month;body.replaceChildren();}
+  const pad=(new Date(Date.UTC(year,month-1,1)).getUTCDay()+6)%7;
+  if(redraw)for(let i=0;i<pad;i++)body.append(fpElement('span'));
+  const count=new Date(Date.UTC(year,month,0)).getUTCDate();
+  for(let day=1;day<=count;day++){
+    const key=grid.month+'-'+fpTwo(day),rows=grid.groups.get(key)||[],first=rows[0];
+    const waiting=grid.phase==='handoff' && key>=today && key<=last;
+    const active=rows.length>0||waiting;
+    const cell=redraw?fpButton('','fp-date',()=>fpSelect(key,'')):body.children[pad+day-1];
+    cell.className='fp-date';cell.disabled=!active;cell.dataset.day=key;
+    if(!redraw)cell.removeAttribute('aria-current');
+    if(redraw){
+    cell.append(fpElement('span','',String(day)),fpElement('small'));body.append(cell);
+    }
+    cell.setAttribute('aria-label',fpDateText(key)+' クラスなし');
+    if (key===today) cell.setAttribute('aria-current','date');
+    if (active) {
+      cell.dataset.day=key;cell.disabled=!!grid.changing;
+      cell.setAttribute('aria-controls','classList');
+      cell.setAttribute('aria-label',fpDateText(key)+' '+(rows.length ? rows.map(c=>
+        c.kind ? c.name+' 案内のみ' : [fpClock(c.startTime),c.className,fpTopic(c),fpLabel(c)===fpClock(c.startTime)?'':fpLabel(c)].filter(Boolean).join(' ')
+      ).join('、') : '日程確認中'));
+      if (!first) cell.classList.add('fp-wait');
+      else if(first.kind==='info')cell.classList.add('fp-info-only');
+      else if(first.kind==='off'||rows.every(c=>c.cancelledByHost))cell.classList.add('fp-off');
+      else if(rows.every(c=>bookedClassIds.has(c.classId)))cell.classList.add('fp-booked');
+    }
+    const label=!first?'':first.kind==='info'?'案内':rows.length>1?rows.length+'枠':fpLabel(first);
+    if(cell.children[1].textContent!==label)cell.children[1].textContent=label;
   }
-  finish(fields);
+  fpMarkDay();
 }
-// Finish the short-lived LINE SDK step concurrently with input. Hand the
-// browser one consistent POST; never race pagehide against the next screen.
-let advanceRequested=false;
-function requestLive() {
-  if(submitted)return;
-  advanceRequested=true;buttonFocus=false;timeEditing=false;releasePress();
-  fp('loginStatus').textContent='本人確認中…';
-  scheduleTransfer();
+function renderClasses() {
+  const today=fpToday(), last=fpShift(today,31);
+  grid.groups=fpGroups(today,last);
+  const keys=Array.from(grid.groups.keys()).sort();
+  if ((grid.phase==='handoff'||grid.needsDay) && !grid.wanted) {
+    grid.day='';
+  } else if(grid.wanted && grid.wanted>=today && grid.wanted<=last) {
+    grid.day=grid.wanted;
+  } else {
+    const available=keys.filter(k=>k.startsWith(grid.month));
+    grid.day=fpPreferred(grid.phase==='handoff' && grid.month ? available : available.length ? available : keys);
+  }
+  if (grid.day) grid.month=grid.day.slice(0,7);
+  if (!grid.month) grid.month=fpShift(today,15).slice(0,7);
+  const rows=grid.groups.get(grid.day)||[];
+  const pick=rows.find(c=>c.classId && c.classId===grid.id)
+    || rows.find(c=>!c.cancelledByHost && !bookedClassIds.has(c.classId)) || rows[0];
+  grid.id=pick && pick.classId||'';
+  fpResolveIntent(rows);
+  fpPaintGrid();
+  fpRenderDetail();
 }
-function scheduleTransfer() {
-  if(submitted || pressed)return;
-  const full=chosen && chosen.time && chosen.method && !fpNotice(chosen.day);
-  const skip=fp('fp-fast');
-  skip.hidden=!!full&&!timeEditing&&!buttonFocus;
-  skip.textContent=chosen?'今の選択で先へ進む':'最新の日程・予約一覧を開く';
-  if(!waiting || timeEditing || buttonFocus)return;
-  if(full || advanceRequested)sendOnce();
-  else fp('loginStatus').textContent=!chosen?(fpNextStart()?'日付または受講方法を選んでください':'日付を選んでください'):fpNotice(chosen.day)?'日程のご案内':
-    chosen.time?'受講方法を選んでください':'開始時刻を選んでください';
+
+function fpRenderDetail() {
+  const box=fp('classList'), status=fp('fp-status');
+  const dayChoice=grid.intent||grid.binding, priorDraft=grid.drafts.get(grid.binding?.id);
+  const pending=dayChoice && {...dayChoice,method:dayChoice.method||FP_WAYS[priorDraft?.index]};
+  if(grid.phase!=='ready')fpSelection(pending,grid.phase!=='error');
+  else if(grid.conflict || grid.needsDay || !grid.id || fpCurrent()?.cancelledByHost || bookedClassIds.has(grid.id))fpSelection(null,false);
+  box.replaceChildren();
+  box.setAttribute('aria-busy',String(grid.phase==='handoff'||grid.phase==='reading'));
+  if (grid.phase==='error') {
+    status.textContent='予約状況を確認できませんでした。';
+    box.append(fpElement('p','fp-note','予約は送信していません。通信を確認して、日程を読み直してください。'),
+      fpButton('日程と予約状況を再確認','fp-submit',loadMyBookings));
+    return;
+  }
+  const rows=grid.groups.get(grid.day)||[];
+  if (grid.phase==='handoff') { fpWhileWaiting(box,status,rows); return; }
+  if (grid.phase!=='ready') {
+    status.textContent='最新の予約状況を確認中…';
+    box.append(fpElement('div','fp-when',grid.wanted?fpDateText(grid.wanted)+' を選択中':'日程を確認しています…'));
+    box.append(fpElement('div','fp-note',grid.phase==='handoff'&&FP_HINTS.length ?
+      '時刻は直近の目安です。最新の情報で予約できます。' : '確認が終わると、予約できる時間が表示されます。'));
+    return;
+  }
+  const c=fpCurrent();
+  status.textContent='';
+  if (grid.needsDay){box.append(fpElement('div','fp-when',grid.needsDay));return;}
+  if (grid.conflict) { fpOfferChoices(box,rows); return; }
+  if (!c) {
+    status.textContent=grid.day?fpDateText(grid.day)+' に予約できるクラスはありません。':'現在、予約できるクラスはありません。';
+    box.append(fpButton('日程を更新','fp-submit',()=>{grid.wanted='';loadMyBookings();}));
+    return;
+  }
+  if (c.kind) {
+    const note=c.kind==='off'?'休講です。':'ご案内のみ · 予約受付前';
+    box.append(fpElement('div','fp-when',fpDateText(grid.day)+'　'+note));
+    if(c.kind==='info'){
+      box.append(fpElement('h3','fp-name',c.name),fpElement('div','fp-location',c.place));
+      for(const part of c.parts)box.append(fpElement('div','fp-parts',part));
+    }
+    return;
+  }
+  if(rows.length>1) {
+    const choices=fpElement('div','fp-time');
+    choices.setAttribute('role','group'); choices.setAttribute('aria-label','クラスを選択');
+    for (const x of rows){
+      const time=fpClock(x.startTime);
+      const label=[time,fpLabel(x)===time?'':fpLabel(x)].filter(Boolean).join(' ');
+      const option=fpButton(label,'',()=>fpSelect(grid.day,x.classId));
+      option.setAttribute('aria-pressed',String(c===x));
+      option.setAttribute('aria-label',label+' '+String(x.className||''));
+      option.disabled=!!grid.changing; choices.append(option);
+    }
+    box.append(choices);
+  }
+  const end=fpValidTime(c.endTime)?'〜'+(c.endTime.slice(0,10)!==grid.day?'翌日 ':'')+fpClock(c.endTime):'';
+  const heading=fpElement('div','');
+  heading.setAttribute('aria-live','polite');
+  heading.setAttribute('aria-atomic','true');
+  heading.append(fpElement('div','fp-when',fpDateText(grid.day)+'　'+fpClock(c.startTime)+end),
+    fpElement('h3','fp-name',c.className || 'ダンスクラス'),
+    fpElement('div','fp-location',[fpTopic(c),c.location].filter(Boolean).join('　·　')));
+  box.append(heading);
+  if (c.cancelledByHost) {
+    box.append(fpElement('div','fp-done','休講のため予約できません。'));
+    return;
+  }
+  if (bookedClassIds.has(c.classId)) {
+    const b=currentBookings.find(b=>b.classId===c.classId);
+    const method=b && ({studio:'スタジオ',zoom:'Zoom',archive_lesson:'動画'})[b.format];
+    box.append(fpElement('div','fp-done','✓ 予約済み'+(method?'　'+method:'')),
+      fpButton('予約内容を見る','fp-link',()=>{fpScroll(fp('bookingCard_'+(b && b.bookingId)) || fp('fp-agenda'));}));
+    return;
+  }
+  fpControls(box,c);
 }
-function fpSelect(day) {
-  if (submitted || day<today || day>last) return;
-  if (chosen?.day!==day) chosen=fpSuggestion(day,grid.groups.get(day)||[]);
-  releasePress();buttonFocus=wheelFocus=wheelChanged=false;grid.day=day;grid.month=day.slice(0,7);editing=true;timeEditing=false;
-  fpMarkDay(); detail();fpRevealDetail();scheduleTransfer();
+
+function fpControls(box,c) {
+  const id=fpKey(c.classId), draft=grid.drafts.get(c.classId)||{index:0,memo:'',expanded:false};
+  grid.drafts.set(c.classId,draft);
+  const method=fpElement('input'); method.type='hidden'; method.id='participationType_'+id;
+  const ways=fpElement('div','fp-ways');
+  ways.setAttribute('role','group'); ways.setAttribute('aria-label','受講方法');
+  const hint=fpElement('span','fp-note');
+  function choose(index) {
+    if(grid.changing)return;
+    draft.index=index; method.value=FP_METHODS[index][1];
+    Array.from(ways.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    fpSelection({day:grid.day,time:fpClock(c.startTime),method:FP_WAYS[index]},false);
+    hint.textContent=index===2 ? '当日は参加せず、動画で受講（チケット1回分）' : '';
+    if (ways.isConnected) fpRevealDetail();
+  }
+  FP_METHODS.forEach(([title,full],i)=>{
+    const b=fpButton(title,'',()=>choose(i)); b.setAttribute('aria-label',full); ways.append(b);
+  });
+  choose(draft.index);
+  const sub=fpElement('div','fp-subrow'),details=fpElement('details'),memo=fpElement('textarea');
+  memo.rows=2;memo.id='bookingMemo_'+id;
+  memo.placeholder='例　仕事で少し遅れます'; memo.setAttribute('aria-label','先生へのメモ（任意）');
+  memo.value=draft.memo;memo.oninput=()=>{draft.memo=memo.value;};
+  details.open=draft.expanded; details.ontoggle=()=>{draft.expanded=details.open;};
+  details.append(fpElement('summary','','メモを添える'),memo); sub.append(hint,details);
+  const button=fpButton('予約内容を確認','fp-submit',()=>bookClass(c.classId));
+  button.id='bookingButton_'+id;
+  const result=fpElement('div','card-result');
+  result.id='bookingResult_'+id;result.setAttribute('role','status');
+  box.append(method,fpElement('div','fp-mode-label','受講方法'),ways,sub,button,result);
 }
-// This is a suggestion from the same public times as the calendar. It is
-// never an automatic selection, an inventory result or a booking command.
-function fpNextStart(inMonth=true) {
+
+function fpCanPreview(id) {
+  if (grid.needsDay || grid.conflict || grid.intent) return false;
+  const c=fpCurrent();
+  if (grid.phase==='ready' && !grid.changing && c && c.classId===id && grid.day<fpToday()) {
+    showMessage('日付が変わったため、最新の日程を読み直しています。予約は送信していません。');
+    fpClearIntent(); grid.wanted=''; grid.month=''; grid.id='';
+    loadMyBookings(); return false;
+  }
+  return grid.phase==='ready' && !grid.changing && !!c && !c.kind && !c.hint &&
+    !c.cancelledByHost && c.classId===id && !bookedClassIds.has(id) &&
+    !!fp('bookingButton_'+fpKey(id)) && !!fp('participationType_'+fpKey(id));
+}
+
+function renderMyBookings(bookings, cancellationNotices) {
+  fp('fp-plans').textContent='予約一覧'+(bookings.length?'（'+bookings.length+'）':'');
+  const box=fp('myBookings');
+  box.replaceChildren();
+  for (const n of cancellationNotices || currentCancellationNotices || []) {
+    const note=fpElement('div','card');
+    note.append(fpElement('div','class-title',formatClassLabel(n)),
+      fpElement('p','meta','講師都合でキャンセルになりました。有効期限を1週間延長しました。'),
+      fpElement('div','meta',String(n.oldExpiry)+' → '+String(n.newExpiry)));
+    box.append(note);
+  }
+  if (!bookings.length) box.append(fpElement('div','empty','現在の参加予定はありません'));
+  for (const b of bookings) {
+    const card=fpElement('div','card');
+    card.id='bookingCard_'+b.bookingId;
+    const method=({studio:'スタジオ',zoom:'Zoom',archive_lesson:'レッスン動画'})[b.format]||'';
+    const label=formatClassLabel(b);
+    if (b.fpReceipt) {
+      card.append(fpElement('div','class-title',label),
+        fpElement('div','meta','予約済み · 一覧への反映待ちです。再送は不要です。'));
+      box.append(card);
+      continue;
+    }
+    if(fpTest){card.append(fpElement('div','class-title',label));box.append(card);continue;}
+    const cancel=fpButton('予約をキャンセル','fp-cancel',()=>{
+      if(grid.changing || cancel.disabled || !confirm(label+' の予約をキャンセルしますか？')) return;
+      cancelBookingFromPage(b.bookingId,b.classId,cancel);
+    });
+    if (grid.uncertainCancellations.has(b.bookingId)) {
+      cancel.dataset.uncertain='true';
+      cancel.textContent='結果の確認中です。再操作しないでください。';
+      cancel.disabled=true;
+    }
+    card.append(fpElement('div','class-title',label),
+      fpElement('div','meta',[b.className,b.location,method].filter(Boolean).join(' · ')),cancel);
+    box.append(card);
+  }
+}
+
+function studentBookingOperationKey_(studentId, classId) {
+  return String(studentId || '') + '::' + String(classId || '');
+}
+
+function createStudentBookingOperationId_() {
+  let uniquePart = '';
+
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+    uniquePart = window.crypto.randomUUID();
+  } else {
+    uniquePart = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14);
+  }
+
+  return 'STUDENT-BOOKING-CREATE-' + uniquePart;
+}
+
+function getOrCreateStudentBookingOperationId_(studentId, classId) {
+  const key = studentBookingOperationKey_(studentId, classId);
+  let operationId = studentBookingOperationIds.get(key);
+
+  if (!operationId) {
+    operationId = createStudentBookingOperationId_();
+    studentBookingOperationIds.set(key, operationId);
+  }
+
+  return operationId;
+}
+
+function clearStudentBookingOperationId_(studentId, classId, operationId) {
+  const key = studentBookingOperationKey_(studentId, classId);
+  if (!operationId || studentBookingOperationIds.get(key) === operationId) {
+    studentBookingOperationIds.delete(key);
+  }
+}
+
+function resetStudentBookingButton_(buttonEl, classId) {
+  fpBusy("");
+  if (!buttonEl) return;
+
+  buttonEl.disabled = false;
+  buttonEl.textContent = '予約内容を確認';
+  buttonEl.onclick = function() {
+    bookClass(classId);
+  };
+}
+
+function setStudentBookingVerificationButton_(buttonEl, classId, resultEl, operationId) {
+  if (!buttonEl) return;
+
+  buttonEl.disabled = false;
+  buttonEl.textContent = '保存結果だけを確認する';
+  buttonEl.onclick = function() {
+    checkStudentBookingOperation_(classId, resultEl, buttonEl, operationId);
+  };
+}
+
+function checkStudentBookingOperation_(classId, resultEl, buttonEl, operationId) {
+  const requestToken=studentBookingSessionToken, requestStudent=selectedStudentId;
+  const isCurrent=()=>requestToken===studentBookingSessionToken && requestStudent===selectedStudentId;
+  if (!selectedStudentId || !operationId) return;
+
+  if (resultEl) {
+    resultEl.className = 'card-result loading';
+    resultEl.textContent = '保存結果だけを確認中です。予約は再送信していません...';
+  }
+
+  if (buttonEl) {
+    buttonEl.disabled = true;
+    buttonEl.textContent = '保存結果を確認中...';
+  }
+
+  rpc
+    .withSuccessHandler(result => {
+      if (!isCurrent()) return;
+      if (result && result.success===true && result.verified===true && typeof result.bookingId==='string' && result.bookingId.trim() && (result.operationId==null || result.operationId===operationId)) {
+        confirmCreatedBookingInList_(result, classId, resultEl, buttonEl, operationId);
+        return;
+      }
+
+      if (resultEl) {
+        resultEl.className = 'card-result error';
+        resultEl.textContent = result && result.message
+          ? result.message
+          : '保存結果をまだ確認できません。予約は再送信しないでください。';
+      }
+
+      if (result && result.success===false && result.verificationPending===false && (result.operationId==null || result.operationId===operationId)) {
+        clearStudentBookingOperationId_(selectedStudentId, classId, operationId);
+        resetStudentBookingButton_(buttonEl, classId);
+        return;
+      }
+
+      setStudentBookingVerificationButton_(buttonEl, classId, resultEl, operationId);
+    })
+    .withFailureHandler(err => {
+      if (!isCurrent()) return;
+      if (resultEl) {
+        resultEl.className = 'card-result error';
+        resultEl.textContent =
+          '保存結果の確認に失敗しました。予約は再送信せず、操作ID ' + operationId + ' をFATIMATAへお知らせください。';
+      }
+
+      setStudentBookingVerificationButton_(buttonEl, classId, resultEl, operationId);
+    })
+    .getStudentBookingOperationResultBySession(studentBookingSessionToken, classId, operationId);
+}
+
+let studentBookingExpiryRequest_ = 0;
+const studentBookingExpiryPending_ = new Map();
+const studentBookingConfirmedPreviews_ = new Map();
+function resetStudentBookingExpiryPreview_() {
+  studentBookingExpiryRequest_++;
+  studentBookingExpiryPending_.clear();
+  studentBookingConfirmedPreviews_.clear();
+  const guidance=document.getElementById('bookingSuccessGuidance');
+  if(guidance) guidance.textContent='';
+}
+function studentBookingExpiryShortDate_(value) {
+  const m=String(value||'').match(/^\d{4}[/-](\d{2})[/-](\d{2})$/);
+  return m ? Number(m[1])+'/'+Number(m[2]) : '';
+}
+function bookClass(classId) {
+  if (!fpCanPreview(classId)) return;
+  if(!selectedStudentId || !studentBookingSessionToken) { alert('先に本人確認をしてください'); return; }
+  const id=String(classId||'').replace(/[^a-zA-Z0-9_-]/g,'_');
+  if(studentBookingExpiryPending_.has(id)) return;
+  const existingButton=document.getElementById('bookingButton_'+id);
+  if(existingButton&&existingButton.disabled)return;
+  const method=document.getElementById('participationType_'+id),memo=document.getElementById('bookingMemo_'+id),button=document.getElementById('bookingButton_'+id),box=document.getElementById('bookingResult_'+id);
+  const token=studentBookingSessionToken,person=selectedStudentId,methodValue=method?method.value:'スタジオ',memoValue=memo?memo.value:'';
+  const request=++studentBookingExpiryRequest_;studentBookingExpiryPending_.set(id,request);
+  const previewAt=fpNow();
+  const quick=fpEstimate(classId,methodValue);
+
+  fpBusy('preview');
+  if(button){button.disabled=true;button.textContent='利用内容を確認中...';}
+  if(box){box.className='card-result loading';box.textContent='受講日のチケット利用内容を確認中です...';}
+  const current=()=>studentBookingExpiryPending_.get(id)===request&&token===studentBookingSessionToken&&person===selectedStudentId;
+  const inputsCurrent=()=>document.getElementById('participationType_'+id)===method&&document.getElementById('bookingMemo_'+id)===memo&&(!method||method.value===methodValue)&&(!memo||memo.value===memoValue);
+  const release=()=>{if(studentBookingExpiryPending_.get(id)===request)studentBookingExpiryPending_.delete(id);if(button)resetStudentBookingButton_(button,classId);};
+  const fail=()=>{if(!current())return;release();if(box){box.className='card-result error';box.textContent='利用内容を確認できませんでした。予約は送信していません。再確認してください。';}};
+  const showReview=result=>{
+    if(!current())return;
+
+    if(request!==studentBookingExpiryRequest_ || !inputsCurrent()){
+      release();if(box){box.className='card-result notice';box.textContent='選択内容が変わりました。もう一度利用内容を確認してください。';}return;
+    }
+    const p=result && result.success===true && result.ticketPreview;
+    if (grid.canonical && (!p || !Number.isSafeInteger(p.generation) || p.generation<0 ||
+        typeof p.scheduleToken!=='string' || !p.scheduleToken.trim())) { fail(); return; }
+    const chosen=fpCurrent();
+    const shifted=grid.canonical && (!chosen || !p || typeof p.scheduleLabel!=='string' ||
+      p.scheduleLabel.slice(0,16)!==chosen.startTime.slice(0,16).replace('T',' ') ||
+      (grid.binding && (grid.binding.id!==classId || grid.binding.day!==grid.day || grid.binding.time!==fpClock(chosen.startTime))));
+    if (shifted || (p && p.classDate && String(p.classDate).replaceAll('/','-')!==grid.day)) {
+      release(); showMessage('日程が変わりました。予約は送信していません。最新の日時を選んでください。');
+      loadMyBookings(); return;
+    }
+    if(!p || typeof p.usable!=='boolean' || !Number.isInteger(p.extraFee) || p.extraFee<0){fail();return;}
+    const usage=p.invited?'招待のためチケット消化・ツケはありません。':p.settlementReview?'精算内容は受講確定時に照合します。':p.requiresConfirmationDate?'レッスン動画の使用券・追加料金は、受講確定日の状況で確認します。現時点では確定していません。':p.usable?(p.extraFee>0?'チケット1回分＋追加'+p.extraFee.toLocaleString()+'円':'チケット1回分（追加料金なし）'):'この受講日に使えるチケットがありません。当日払いかツケになります。';
+    const message=(p.scheduleLabel||p.classDate||'受講日')+'\n'+methodValue+'\n'+(p.usable?'現時点の使用予定：'+String(p.ticketLabel||'チケット')+'\n':'')+usage+'\n予約時にはチケットを消費しません。使用券・料金は受講確定時の最新状況で決まります。\nこの内容で参加登録しますか？';
+// Measurement never enters the student commit path.
+    if(fpTest){
+      fpSendSample('click',[fpGap(previewAt,fpNow()),quick?1:0]);
+      release();
+      if(box){box.className='card-result notice';box.textContent='計測用です。予約は送信していません。';}
+      alert(message.replace('この内容で参加登録しますか？','計測用です。予約は送信されません。'));
+      return;
+    }
+    if(!confirm(message)){release();if(box){box.className='card-result notice';box.textContent='参加登録は送信していません。';}return;}
+    if(!current() || request!==studentBookingExpiryRequest_ || !inputsCurrent()){release();return;}
+    if((quick && fpEstimate(classId,methodValue)!==quick) || grid.day<fpToday()){
+      release();fpDiscardEstimates();
+      if(box){box.className='card-result notice';box.textContent='時間が経ったため、もう一度「予約内容を確認」を押してください。予約は送信していません。';}
+      return;
+    }
+    // The existing operation-ID / disabled-button workflow owns commit from here.
+    studentBookingExpiryPending_.delete(id);
+    studentBookingConfirmedPreviews_.set(String(classId), {token:token,preview:p});
+    fpBusy('saving');
+    commitStudentBooking_(classId);
+  };
+  if(quick){showReview({success:true,ticketPreview:quick});return;}
+  fpDiscardEstimates();
+  rpc.withSuccessHandler(showReview).withFailureHandler(fail).getStudentBookingTicketPreviewBySession(token,classId,methodValue);
+}
+
+    function commitStudentBooking_(classId) {
+  const requestToken=studentBookingSessionToken, requestStudent=selectedStudentId;
+  const isCurrent=()=>requestToken===studentBookingSessionToken && requestStudent===selectedStudentId;
+  if (!selectedStudentId) {
+    alert('先にニックネームを入力してください');
+    return;
+  }
+
+  const elementId = String(classId || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+
+  const methodEl = document.getElementById('participationType_' + elementId);
+  const memoEl = document.getElementById('bookingMemo_' + elementId);
+  const resultEl = document.getElementById('bookingResult_' + elementId);
+  const buttonEl = document.getElementById('bookingButton_' + elementId);
+
+  const participationType = methodEl ? methodEl.value : 'スタジオ';
+  const bookingMemo = memoEl ? memoEl.value : '';
+  const operationId = getOrCreateStudentBookingOperationId_(selectedStudentId, classId);
+  studentBookingOverviewRequest++; // Discard any list snapshot started before this save.
+
+  if (resultEl) {
+    resultEl.className = 'card-result loading';
+    resultEl.textContent = '参加登録中です...';
+  }
+
+  if (buttonEl) {
+    buttonEl.disabled = true;
+    buttonEl.textContent = '参加登録中...';
+  }
+
+  rpc
+    .withSuccessHandler(result => {
+      if (!isCurrent()) return;
+      if (!(result && result.success===true && result.verified===true && typeof result.bookingId==='string' && result.bookingId.trim() && (result.operationId==null || result.operationId===operationId))) {
+        const verificationPending = !result || result.success !== false || result.verificationPending !== false || (result.operationId!=null && result.operationId!==operationId);
+
+        if (resultEl) {
+          resultEl.className = 'card-result error';
+          resultEl.textContent = result && result.message
+            ? result.message
+            : '予約の保存確認が完了しませんでした。';
+        }
+
+        if (buttonEl) {
+          if (verificationPending) {
+            setStudentBookingVerificationButton_(buttonEl, classId, resultEl, operationId);
+          } else {
+            clearStudentBookingOperationId_(selectedStudentId, classId, operationId);
+            resetStudentBookingButton_(buttonEl, classId);
+            if(result&&result.scheduleChanged){resetStudentBookingExpiryPreview_();loadMyBookings();showMessage(result.message);}
+          }
+        }
+
+        return;
+      }
+
+      confirmCreatedBookingInList_(result, classId, resultEl, buttonEl, operationId);
+    })
+    .withFailureHandler(err => {
+      if (!isCurrent()) return;
+      if (resultEl) {
+        resultEl.className = 'card-result error';
+        resultEl.textContent =
+          '予約結果を確認できませんでした。再送信せず、操作ID ' + operationId + ' をFATIMATAへお知らせください。';
+      }
+
+      setStudentBookingVerificationButton_(buttonEl, classId, resultEl, operationId);
+    })
+    .createStudentBookingBySession(studentBookingSessionToken, classId, participationType, bookingMemo, operationId, studentBookingConfirmedPreviews_.get(String(classId))?.preview?.generation, studentBookingConfirmedPreviews_.get(String(classId))?.preview?.scheduleToken);
+}
+
+function confirmCreatedBookingInList_(result, classId, resultEl, buttonEl, operationId) {
+  if (!result || result.success !== true || result.verified !== true || !result.bookingId) return;
+  const requestToken = studentBookingSessionToken;
+  const requestStudent = selectedStudentId;
+  const overviewRequest = ++studentBookingOverviewRequest;
+  const isCurrent = () => requestToken === studentBookingSessionToken &&
+    requestStudent === selectedStudentId && overviewRequest === studentBookingOverviewRequest;
+  const expectedBookingId = String(result.bookingId);
+  const expectedClassId = String(classId || '');
+
+  // The create/recovery RPC already verified persistence. List refresh is read-only.
+  fpSaved(expectedClassId,expectedBookingId);
+  clearStudentBookingOperationId_(requestStudent, classId, operationId);
+  if (buttonEl) {
+    buttonEl.disabled = true;
+    buttonEl.textContent = '参加登録済み';
+    buttonEl.onclick = null;
+  }
+  if (resultEl) {
+    resultEl.className = 'card-result ok';
+    resultEl.textContent = result.message || '参加登録を保存しました';
+  }
+  showStudentBookingSuccessGuidance_(classId);
+
+  const noteListRefreshIncomplete = () => {
+    if (!isCurrent() || !resultEl) return;
+    fp('myBookings').prepend(fpElement('p','fp-note','予約を保存しました。一覧が更新されていない場合は画面を開き直してください。再送は不要です。'));
+    resultEl.textContent = '参加登録を保存しました。参加予定一覧に出ない場合は、画面を開き直して確認してください。再送は不要です。';
+  };
+  rpc
+    .withSuccessHandler(bookings => {
+      if (!isCurrent()) return;
+      const reloadedBookings = Array.isArray(bookings) ? bookings : [];
+      const found = reloadedBookings.some(booking => booking &&
+        String(booking.bookingId || '') === expectedBookingId &&
+        String(booking.classId || '') === expectedClassId);
+      if (!found || !fpValidPlans(reloadedBookings)) {
+        noteListRefreshIncomplete();
+        return;
+      }
+      fpRefreshed(reloadedBookings,expectedClassId);
+    })
+    .withFailureHandler(noteListRefreshIncomplete)
+    .getMyBookingsForStudentBySession(requestToken);
+}
+
+function showStudentBookingSuccessGuidance_(classId) {
+  const box=document.getElementById('bookingSuccessGuidance');
+  const snapshot=studentBookingConfirmedPreviews_.get(String(classId));
+  studentBookingConfirmedPreviews_.delete(String(classId));
+  if(!box) return;
+  box.textContent='';
+  if(!snapshot || snapshot.token!==studentBookingSessionToken) return;
+  const p=snapshot.preview;
+  if(p.requiresConfirmationDate || !p.usable || p.lowTicket!==true || p.usableTotalRemaining!==1) return;
+  // Existing public Payment route; no nickname/token is put in a URL or storage.
+  const payment=STUDENT_BOOKING_PAYMENT_URL_;
+  box.innerHTML='<p>参加登録を保存しました。登録前の確認では、'+escapeHtml(String(p.classDate||'この受講日'))+
+    'に使えるチケットは合計残り1回です。予約ではチケットを消費していません。使用券・料金は受講確定時に再確認します。</p>'+
+    '<a href="'+payment+'" target="_top">お支払い方法・入金報告へ</a>';
+}
+
+function cancelBookingFromPage(bookingId, classId, buttonEl) {
+  // The existing cancellation endpoint still checks the original generation.
+  // Keep an ambiguous outcome locked even if another day is selected.
+  const token=studentBookingSessionToken, student=selectedStudentId;
+  const booking=currentBookings.find(b=>b.bookingId===bookingId && b.classId===classId);
+  if (!student || !token || !booking || booking.fpReceipt || !bookingId || grid.changing ||
+      grid.phase!=='ready' || grid.uncertainCancellations.has(bookingId)) return;
+  const current=()=>token===studentBookingSessionToken && student===selectedStudentId;
+  studentBookingOverviewRequest++;
+  fpBusy('cancel');
+  buttonEl.textContent='キャンセル処理中です…';
+  function uncertain() {
+    if (!current()) return;
+    grid.uncertainCancellations.add(bookingId);
+    buttonEl.dataset.uncertain='true';
+    buttonEl.textContent='結果を確認できません。再操作せずFATIMATAへご連絡ください。';
+    fpBusy('');
+    showMessage('キャンセル結果を確認できませんでした。再操作せず、予約ID '+bookingId+' をFATIMATAへお知らせください。');
+  }
+  rpc.withSuccessHandler(res=>{
+    if (!current()) return;
+    if (!res || res.success!==true || res.verified!==true) {
+      if (!res || res.success!==false || res.verificationPending!==false) { uncertain(); return; }
+      fpBusy('');
+      buttonEl.textContent='予約をキャンセル';
+      showMessage(res.message || 'キャンセルできませんでした。');
+      return;
+    }
+    fpBusy('');
+    showMessage(res.message || '参加予定をキャンセルしました。');
+    currentBookings=currentBookings.filter(b=>b.bookingId!==bookingId);
+    bookedClassIds=new Set(currentBookings.map(b=>b.classId));
+    renderMyBookings(currentBookings);
+    renderClasses();
+  }).withFailureHandler(uncertain).cancelStudentBookingBySession(token,bookingId,booking.generation);
+}
+
+    function formatClassLabel(c) {
+      const classId = String(c.classId || '');
+      const startLabel = String(c.startLabel || '').trim();
+      return startLabel || formatClassIdLabel(classId);
+    }
+
+    function formatClassIdLabel(classId) {
+      const s = String(classId || '');
+
+      if (s.length < 13) return s;
+
+      const y = s.slice(0, 4);
+      const m = s.slice(4, 6);
+      const d = s.slice(6, 8);
+      const rawTime = s.split('-')[1] || '';
+      const time = rawTime.length === 4
+        ? rawTime.slice(0, 2) + ':' + rawTime.slice(2, 4)
+        : rawTime;
+
+      const date = new Date(Number(y), Number(m) - 1, Number(d));
+      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+      const w = weekdays[date.getDay()];
+
+      return Number(m) + '/' + Number(d) + '（' + w + '）' + time;
+    }
+
+    function showMessage(message) {
+      const box = document.getElementById('message');
+      box.style.display = 'block';
+      box.textContent = message;
+    }
+
+    function showError(err) {
+      showMessage('操作を完了できませんでした。最新の予約状況をご確認ください。');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+
+
+
+// Reuse the GAS calendar's guarded review, confirm, operation id and receipt
+// paths. Only their transport is local to this closure. One handler per call.
+const rpc = {
+  withSuccessHandler(success) {
+    return {withFailureHandler(failure) {
+      function send(action) {
+        return (...args)=>request(action,{args:JSON.stringify(args)}).then(success,failure);
+      }
+      return {
+        getStudentBookingDeferredBySession:send('agenda'),
+        getMyBookingsForStudentBySession:send('plans'),
+        getStudentBookingTicketPreviewBySession:send('review'),
+        createStudentBookingBySession:send('reserve'),
+        getStudentBookingOperationResultBySession:send('receipt'),
+        cancelStudentBookingBySession:send('cancel'),
+        recordBookingSample:send('sample')
+      };
+    }};
+  }
+};
+
+function fpNextStart() {
+  const today=fpToday();
   const now=FP_SERVER_TIME+Math.max(0,Date.now()-FP_BOOT_TIME);
-  const next=fpShortlist(today,last,FP_HINTS).find(t=>Date.parse(t+':00+09:00')>now);
-  return next && (!inMonth || next.slice(0,7)===grid.month) ? next : '';
+  const next=fpShortlist(today,fpShift(today,31),FP_HINTS).find(t=>Date.parse(t+':00+09:00')>now);
+  return next && next.startsWith(grid.month) ? next : '';
 }
 function fpOfferNext(box) {
   const start=fpNextStart();
@@ -686,10 +1886,9 @@ function fpOfferNext(box) {
   row.setAttribute('aria-label',when+'の受講方法');
   FP_METHODS.forEach(([label,full],i)=>{
     const b=fpButton(label,'',()=>{
-      if(submitted || chosen || grid.day)return;
-      // An old tab must never silently select the following class.
-      if(start!==fpNextStart()){releasePress();buttonFocus=false;renderClasses();return;}
-      chosen={day,time,method:FP_WAYS[i]};
+      if(grid.phase!=='handoff'||grid.intent||grid.day)return;
+      if(start!==fpNextStart()){renderClasses();return;}
+      grid.intent={day,time,method:FP_WAYS[i]};
       fpSelect(day);
     });
     b.setAttribute('aria-label',when+'　'+full+'を選ぶ');row.append(b);
@@ -699,147 +1898,126 @@ function fpOfferNext(box) {
     fpElement('div','fp-note','別の日はカレンダーから選べます。'));
   return true;
 }
-function detail() {
-  fpSelection(chosen,submitted);
-  const box=fp('classList');box.replaceChildren();
-  if(!chosen && !grid.day && fpOfferNext(box))return;
-  fpChoosePending(box,grid.groups.get(grid.day)||[],chosen,updated=>{
-    if (updated!==chosen || submitted) return;
-    fpSelection(updated,false);
-    if(timeEditing)wheelChanged=true;
-    else {buttonFocus=false;releasePress();}
-    editing=true;scheduleTransfer();
-  });
-}
-function renderClasses() {
-  if (submitted) return;
-  if (!grid.day) {chosen=null;timeEditing=false;}
-  grid.groups=fpGroups(today,last);
-  fpPaintGrid();
-  detail();
-}
-// A blur from a time wheel can precede a click on a different method.
-// A press must never finalize the old choice before the click updates it.
-let pressed=false,releaseTimer=null;
-let buttonFocus=false,wheelFocus=false,wheelChanged=false;
-function stopAdvance(){
-  if(advanceTimer!==null)clearTimeout(advanceTimer);
-  advanceTimer=null;
-}
-function releasePress(){
-  pressed=false;
-  if(releaseTimer!==null)clearTimeout(releaseTimer);
-  releaseTimer=null;
-}
-function recoverPress(){
-  if(timeEditing&&!wheelFocus&&!wheelChanged)timeEditing=false;
-  releasePress();scheduleTransfer();
-}
-function resumeAfterPress(){
-  if(!pressed||submitted)return;
-  if(releaseTimer!==null)clearTimeout(releaseTimer);
-  // Mouse/touch click follows pointerup. A cancelled drag might have no click.
-  releaseTimer=setTimeout(recoverPress,350);
-}
-function beginPress(e){
-  const tag=String(e.target?.tagName||'').toLowerCase();
-  if(submitted||!(tag==='input'||e.target?.closest?.('button')))return;
-  stopAdvance();releasePress();pressed=true;editing=true;
-  buttonFocus=false;
-  if(tag==='input'){timeEditing=true;wheelChanged=false;}
-  // Recovery only if the WebView loses both the release and cancel events.
-  releaseTimer=setTimeout(recoverPress,3000);
-}
-function editingStart(e){
-  if(submitted)return;
-  const tag=String(e.target?.tagName||'').toLowerCase();
-  if(tag==='input'||e.target?.closest?.('button')){
-    editing=true;stopAdvance();
-    wheelFocus=timeEditing=tag==='input';
-    // Focusing a method (Tab, VoiceOver) is not an activation.
-    buttonFocus=!timeEditing;
-    if(waiting)fp('fp-fast').hidden=false;
-  }
-}
-function releaseEditor(e){
-  if(submitted||!(timeEditing||buttonFocus))return;
-  wheelFocus=timeEditing=wheelChanged=false;
-  buttonFocus=!!e?.relatedTarget?.closest?.('button');
-  stopAdvance();
-  if(pressed)return;
-  // A WebView may omit relatedTarget. Let the matching focusin arrive first.
-  advanceTimer=setTimeout(()=>{buttonFocus=false;scheduleTransfer();},0);
-}
-// A fixed-origin connection hint only. No URL path, account, token, script
-// fetch, page navigation or extra Apps Script execution.
-try{
-  if(document.head){
-    const link=document.createElement('link');
-    link.rel='preconnect';
-    link.href='https://script.google.com';
-    document.head.appendChild(link);
-  }
-}catch(_){ /* An ignored hint has no bearing on authentication. */ }
-pickup();
-document.body.prepend(screen);
-document.body.classList.add('fp-active');
-document.title='FATIMATA クラス予約';
-fp('status').hidden=true;
-fp('loginStatus').textContent='本人確認中…';
-fp('fp-status').textContent='';
-fp('fp-fast').onclick=requestLive;
-fp('fp-plans').hidden=false;
-fp('fp-plans').onclick=requestLive;
-screen.addEventListener('pointerdown',beginPress);
-window.addEventListener('pointerup',resumeAfterPress);
-window.addEventListener('pointercancel',resumeAfterPress);
-screen.addEventListener('click',e=>{
-  if(submitted)return;
-  // WebViews without a blur still dispatch this after the method handler.
-  const other=timeEditing&&e?.target?.closest?.('button');
-  if(other)wheelFocus=wheelChanged=timeEditing=false;
-  if(pressed||buttonFocus||other){buttonFocus=false;releasePress();scheduleTransfer();}
-});
-screen.addEventListener('focusin',editingStart);
-screen.addEventListener('focusout',releaseEditor);
-window.addEventListener('pagehide',leave);
-renderClasses();
-screen.hidden=false;
 
-if (offset===null) initialAt=navigation+elapsed();
-fpNextPaint(()=>{
-  if (paint!==null || submitted) return;
-  paint=(offset??navigation)+elapsed();
-  scheduleTransfer();
-});
+// A pointer may already be down when the response arrives. Never replace
+// its intended target underneath it, including iOS's native time picker.
+const screen=fp('bookingCalendar');
+let held=false,editing=false,releaseTimer,waiting=null,closed=false,opened=false;
+function flush() {
+  if (!waiting || held || editing || closed) return;
+  const apply=waiting; waiting=null; apply();
+}
+function release(ms) {
+  clearTimeout(releaseTimer);
+  releaseTimer=setTimeout(()=>{held=false;flush();},ms);
+}
+screen.addEventListener('pointerdown',()=>{
+  if(grid.phase==='handoff'){held=true;release(4000);}
+},true);
+window.addEventListener('pointerup',()=>{if(held)release(360);});
+window.addEventListener('pointercancel',()=>{if(held)release(0);});
+screen.addEventListener('click',()=>{if(held)release(0);});
+screen.addEventListener('focusin',e=>{if(e.target.type==='time')editing=true;});
+screen.addEventListener('focusout',e=>{if(e.target.type==='time'){editing=false;release(0);}});
+screen.addEventListener('change',e=>{if(e.target.type==='time'){editing=false;release(0);}});
 
-return {
-  starting(){initStart=elapsed();},
-  transfer(){
-    initialised=elapsed();
-    if(!editing && !FP_PUBLIC_STARTS.some(t=>t.slice(0,10)>=today&&t.slice(0,10)<=last))advanceRequested=true;
-    return new Promise(resolve=>{waiting=resolve;scheduleTransfer();});
-  },
-  failed(){
-    submitted=true;waiting=null;releasePress();
-    if (advanceTimer!==null) clearTimeout(advanceTimer);
-    screen.hidden=true;fp('status').hidden=false;
-    document.body.classList.remove('fp-active');
+function fpOffline() {
+  if(closed)return;
+  fpDiscardEstimates();
+  studentBookingSessionToken='';selectedStudentId='';selectedDisplayName='';
+  fp('bookingArea').style.display='none';
+  fp('loginStatus').textContent='確認できませんでした';
+  fp('fp-plans').hidden=true;
+  fp('fp-recovery').hidden=false;
+  fp('fp-recovery').focus({preventScroll:true});
+}
+const previous='dct.booking.redirect.v2';
+const initial=fpNow();
+let startSDK=null,paint=null;
+function fpReadPreference() {
+  // Only the SDK's required primary redirect may use a one-hop preference.
+  // It has no identity, price, booking ID, memo, token or authority.
+  try {
+    const raw=sessionStorage.getItem(previous);
+    if (!raw) return;
+    sessionStorage.removeItem(previous);
+    if (primary||raw.length>170||!document.referrer||new URL(document.referrer).origin!==location.origin)return;
+    const prior=JSON.parse(raw),age=fpGap(prior.left,Date.now());
+    if(age===null||age>45000)return;
+    const choice=fpIntent(prior.choice);
+    if(choice && choice.day>=fpToday() && choice.day<=fpShift(fpToday(),31))fpRestoreChoice(prior);
+    else if(typeof prior.month==='string'&&/^\d{4}-\d\d$/.test(prior.month))fpRestoreChoice({month:prior.month});
+  }catch(_){}
+}
+window.addEventListener('pagehide',()=>{
+  if(primary&&!opened&&startSDK!==null){
+    try{sessionStorage.setItem(previous,JSON.stringify({
+      left:Date.now(),choice:fpEncode(grid.intent),month:grid.month
+    }));}catch(_){}
   }
-};
-} catch (_) {
-  const panel=document.getElementById('early-month'); if(panel)panel.hidden=true;
-  const status=document.getElementById('status'); if(status)status.hidden=false;
-  document.body?.classList?.remove('fp-active');return null;
-}})();
+  closed=true;waiting=null;clearTimeout(releaseTimer);
+  studentBookingSessionToken='';selectedStudentId='';++studentBookingOverviewRequest;
+});
+window.addEventListener('pageshow',event=>{
+  if(event.persisted && closed){
+    fp('bookingArea').style.display='none';screen.hidden=true;
+    fp('fp-recovery').hidden=false;
+  }
+});
+function beginCalendar() {
+  fp('fp-logout').onclick=()=>{if(!grid.changing)location.assign(BOOKING_URL);};
+  fpReadPreference();
+  if(!grid.month){
+    const today=fpToday(),days=fpShortlist(today,fpShift(today,31),FP_HINTS);
+    grid.month=(days.find(d=>Date.parse(d+':00+09:00')>Date.now()) || fpShift(today,15)).slice(0,7);
+  }
+  startCalendar_();
+  fpTrack('controls');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{paint=fpNow();}));
+}
+async function openCalendarWithLine(idToken) {
+  if (opened || closed)return;
+  opened=true;
+  const started=fpReviewStart(), sdk=fpNow();
+  fpTrack('request');
+  try {
+    const fields={id_token:idToken};
+    if (fpTest) {
+      fields.fp_run=testLabel;
+      fields.fp_ms=[initial,paint,startSDK,fpGap(startSDK,sdk),0,sdk,Date.now()].join(',');
+    }
+    const result=await request('open',fields);
+    fpTrack('response');
+    if(closed)return;
+    if(result?.success!==true||result.test!==fpTest||result.student?.linked!==true||
+       !/^[a-f0-9]{64}$/i.test(result.sessionToken)||!Number.isSafeInteger(result.now)||!fpValidAgenda(result)) {
+      fpOffline();return;
+    }
+    if(fpTest && /^[a-f0-9]{32}$/.test(result.sample||''))FP_BOOTSTRAP.sample=result.sample;
+    const receivedAt=Date.now();
+    waiting=()=>{
+      FP_SERVER_TIME=result.now;FP_BOOT_TIME=receivedAt;
+      // Exactly one verified session per page. Keep the UI's in-memory
+      // operation keys local. No roster identifier is required here.
+      selectedStudentId='linked';
+      selectedDisplayName=String(result.student.displayName||'');
+      studentBookingSessionToken=result.sessionToken;
+      fp('loginStatus').textContent=fpTest?'計測用・送信なし':selectedDisplayName+' さん';
+      fp('bookingArea').style.display=fpTest?'none':'block';
+      fpApply(result);
+      fpRememberEstimates(result,started);
+    };
+    flush();
+  }catch(_){fpOffline();}
+}
+beginCalendar();
+return {starting(){startSDK=fpNow();},open:openCalendarWithLine,failed:fpOffline};
+})();
   </script>
   <script src="./config.js"></script>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script>
 const bridge = window.LIFF_BRIDGE_CONFIG || {};
-const HANDOFF_URL = 'https://script.google.com/macros/s/AKfycbwDeDHQ8U33CFBu-CvNQOuStamyM1DFRGV1ffeuxQHpjtArT96fo71_Ksf3vrS57IW94Q/exec';
-const TICKET_URL = HANDOFF_URL + '?page=ticket';
-const BOOKING_URL = HANDOFF_URL + '?page=booking';
 const status = document.getElementById('status');
 const nicknameFallback = document.getElementById('nickname-fallback');
 function getBridgeQuery() {
@@ -877,8 +2055,8 @@ async function start() {
       const idToken=liff.getIDToken();
       if (!idToken) throw new Error('id_token');
       if (purpose === 'booking') {
-        const fields=fpEntrance ? await fpEntrance.transfer() : {};
-        post('line_handoff',{id_token:idToken,purpose:'booking',...fields});
+        if (!fpEntrance) throw Error('booking');
+        await fpEntrance.open(idToken);
       }
       else post('line_handoff',{id_token:idToken});
     } catch (_) {
