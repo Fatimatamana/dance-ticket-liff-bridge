@@ -263,7 +263,37 @@ body.fp-active [hidden] { display:none !important }
 @keyframes fp-dot { 50% { opacity:.28 } }
 @media(prefers-reduced-motion:reduce){ .fp-checking::before { animation:none } }
 @media(max-width:360px){ .fp-phone .fp-ways button { font-size:14px } .fp-phone .fp-other { flex-basis:100%; justify-content:flex-start } }
-  </style>
+  /* Never fade out a departing document. The first reply has a non-white
+   background and the same header and selection even before JS executes. */
+html:has(body.fp-active) { background:#edf2ee; color-scheme:light }
+.fp-phone .fp-arrival {
+  display:flex; justify-content:space-between; align-items:center; gap:6px;
+  min-height:42px; margin:0 -13px 5px; padding:7px 15px;
+  color:#0a493c; background:#d9eee4; border-bottom:1px solid #b9d9cc;
+  font-size:15px; line-height:1.45; font-variant-numeric:tabular-nums
+}
+.fp-phone .fp-arrival strong {font-weight:740}
+.fp-phone .fp-arrival span {font-weight:650; font-size:12px; white-space:nowrap}
+.fp-phone .fp-arrival span:before {
+  content:""; display:inline-block; width:6px; height:6px; border-radius:50%;
+  background:currentColor; margin:0 5px 2px 0
+}
+.fp-phone .fp-arrival, .fp-phone #fp-selection[data-status="照合中"] {
+  background-image:linear-gradient(100deg,#d9eee400 20%,#effbf4 48%,#d9eee400 76%);
+  background-size:210% 100%; animation:fp-breathe 2.4s ease-in-out infinite
+}
+@keyframes fp-breathe {0%{background-position:115% 0}100%{background-position:-95% 0}}
+#fp-start .fp-title {font-size:13px;color:#526761;font-weight:600}
+#fp-start .fp-wait-grid {
+  margin:20px auto 8px; min-height:248px; border-radius:14px;
+  background:repeating-linear-gradient(0deg,#e3ede6 0 18%,transparent 18% 20%),
+    #f9f6ef; mask-image:repeating-linear-gradient(90deg,black 0 13%,transparent 13% 14.285714%)
+}
+@media(max-width:370px){.fp-phone .fp-arrival{padding:7px 10px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){
+  .fp-phone .fp-arrival,.fp-phone #fp-selection[data-status="照合中"]{animation:none;background-image:none}
+}
+</style>
 <section id="early-month" class="fp-phone" aria-label="クラス予約" hidden>
   <div class="fp-bar">
     <div class="fp-brand">FATIMATA <span>DANCE</span></div>
