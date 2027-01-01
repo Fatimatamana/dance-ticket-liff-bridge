@@ -558,7 +558,7 @@ let initialAt=navigation,offset=null,paint=null,initStart=null,initialised=null;
 const previous='dct.booking.redirect.v1';
 const elapsed=()=>fpGap(initial,fpNow());
 const today=fpToday(),last=fpShift(today,31);
-grid.month=fpShift(today,15).slice(0,7);
+grid.month=(fpNextStart(false)||fpShift(today,15)).slice(0,7);
 // The SDK may replace the document on its primary redirect. Use a one-hop,
 // tab-only envelope on that transition alone. Never persist auth data. A
 // denied storage API cannot block login or create a booking.
@@ -631,7 +631,7 @@ function scheduleTransfer() {
   skip.textContent=chosen?'今の選択で先へ進む':'最新の日程・予約一覧を開く';
   if(!waiting || timeEditing || buttonFocus)return;
   if(full || advanceRequested)sendOnce();
-  else fp('loginStatus').textContent=!chosen?'日付を選んでください':fpNotice(chosen.day)?'日程のご案内':
+  else fp('loginStatus').textContent=!chosen?(fpNextStart()?'日付または受講方法を選んでください':'日付を選んでください'):fpNotice(chosen.day)?'日程のご案内':
     chosen.time?'受講方法を選んでください':'開始時刻を選んでください';
 }
 function fpSelect(day) {
@@ -640,9 +640,39 @@ function fpSelect(day) {
   releasePress();buttonFocus=wheelFocus=wheelChanged=false;grid.day=day;grid.month=day.slice(0,7);editing=true;timeEditing=false;
   fpMarkDay(); detail();fpRevealDetail();scheduleTransfer();
 }
+// This is a suggestion from the same public times as the calendar. It is
+// never an automatic selection, an inventory result or a booking command.
+function fpNextStart(inMonth=true) {
+  const now=FP_SERVER_TIME+Math.max(0,Date.now()-FP_BOOT_TIME);
+  const next=fpShortlist(today,last,FP_HINTS).find(t=>Date.parse(t+':00+09:00')>now);
+  return next && (!inMonth || next.slice(0,7)===grid.month) ? next : '';
+}
+function fpOfferNext(box) {
+  const start=fpNextStart();
+  if(!start)return false;
+  const day=start.slice(0,10),time=fpClock(start),when=fpDateText(day)+'　'+time;
+  const row=fpElement('div','fp-ways fp-next-ways');
+  row.setAttribute('role','group');
+  row.setAttribute('aria-label',when+'の受講方法');
+  FP_METHODS.forEach(([label,full],i)=>{
+    const b=fpButton(label,'',()=>{
+      if(submitted || chosen || grid.day)return;
+      // An old tab must never silently select the following class.
+      if(start!==fpNextStart()){releasePress();buttonFocus=false;renderClasses();return;}
+      chosen={day,time,method:FP_WAYS[i]};
+      fpSelect(day);
+    });
+    b.setAttribute('aria-label',when+'　'+full+'を選ぶ');row.append(b);
+  });
+  box.append(fpElement('div','fp-small-label','次のクラス候補'),
+    fpElement('div','fp-when',when),row,
+    fpElement('div','fp-note','別の日はカレンダーから選べます。'));
+  return true;
+}
 function detail() {
   fpSelection(chosen,submitted);
   const box=fp('classList');box.replaceChildren();
+  if(!chosen && !grid.day && fpOfferNext(box))return;
   fpChoosePending(box,grid.groups.get(grid.day)||[],chosen,updated=>{
     if (updated!==chosen || submitted) return;
     fpSelection(updated,false);
