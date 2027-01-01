@@ -942,7 +942,7 @@ function fpGap(a,b) {
 const testLabel=(primary?sub:q)?.get('fp_run')||'';
 const fpTest=(primary?sub:q)?.has('fp_run')===true;
 const FP_BOOTSTRAP={test:fpTest};
-const fpTimes=fpTest?{start:fpNow(),transfer:0,closed:false}:null;
+const fpTimes=fpTest?{start:typeof performance!=='undefined'&&typeof performance.now==='function'?0:fpNow(),transfer:0,closed:false}:null;
 function fpTrack(k){
   if(fpTimes&&!fpTimes.closed&&fpTimes[k]===undefined)fpTimes[k]=fpNow();
 }
@@ -958,7 +958,12 @@ function fpReadyMeter(){
   const m=fpTimes;
   if(!m||m.closed||m.uiSent||grid.phase!=='ready')return;
   fpTrack('ready');
-  if(grid.id && !grid.changing && !grid.conflict && fp('bookingButton_'+fpKey(grid.id)))fpTrack('button');
+  const c=fpCurrent(), index=grid.drafts.get(grid.id)?.index;
+  const visible=document.querySelector('#classList .fp-reserve .fp-way-'+([0,1,2].includes(index)?index:0));
+  if(grid.id&&c?.classId===grid.id&&!grid.changing&&!grid.conflict&&!grid.needsDay&&!grid.intent&&
+     grid.wanted===grid.day&&grid.binding?.id===grid.id&&grid.binding.day===grid.day&&
+     grid.binding.time===fpClock(c.startTime)&&!c.cancelledByHost&&!bookedClassIds.has(grid.id)&&visible&&!visible.hidden&&!visible.disabled&&
+     !visible.closest('[hidden]')&&visible.getClientRects().length)fpTrack('button');
   const wait=null,recv=null; // No second document navigation.
   fpSendSample('ui',[m.transfer,fpGap(m.start,m.controls),fpGap(m.start,m.ready),
     fpGap(m.start,m.button),fpGap(m.request,m.response),wait,recv]);
@@ -2171,7 +2176,7 @@ async function openCalendarWithLine(idToken) {
   try {
     const fields={id_token:idToken};
     if (fpTest) {
-      fields.fp_run=testLabel;
+      fields.fp_run=testLabel;fields.fp_metric='2';
       fields.fp_ms=[initial,paint,startSDK,fpGap(startSDK,sdk),0,sdk,Date.now()].join(',');
     }
     const result=await request('open',fields);
