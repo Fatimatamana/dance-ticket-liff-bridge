@@ -110,8 +110,67 @@ body.i24mode>main.page,body.i24mode #early-month{display:none!important}
 @media(max-width:355px){.i24 .i24body{padding:18px 14px}.i24 button{font-size:14px}}
 
 </style>
+<style>
+.dq,.dq *{box-sizing:border-box}
+.dq [hidden],.dq[hidden],#dq-other[hidden]{display:none!important}
+.dq,.dq button,.dq input{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}
+.dq{color:#113d35;line-height:1.65;text-align:left;overflow-wrap:anywhere}
+.dq .dq-symbol{display:grid;place-items:center;border-radius:16px;background:#dbefe4;color:#075848;width:56px;height:56px;margin:0 0 20px}
+.dq .i24note strong{letter-spacing:.08em;font-size:16px}
+.dq :focus-visible,#dq-panel summary:focus-visible{outline:3px solid #4380ac;outline-offset:3px}
+.dq h3{font-size:20px;line-height:1.45;margin:6px 0;color:#133b33;letter-spacing:.015em}
+.dq p{margin:8px 0;font-size:14px;line-height:1.7;color:#445d55}
+#dq-panel>summary,#dq-other>summary{padding:10px 0;cursor:pointer;color:#0c5847;font-weight:700;font-size:16px}
+#dq-count{font-size:13px;line-height:1.7;display:inline-block;background:#e7f3ed;border-radius:16px;padding:3px 12px;margin-left:4px}
+.dq .dq-toolbar,.dq .dq-head{display:flex;gap:8px;justify-content:space-between;align-items:center}
+#dq-issue button,#dq-review button,.dq #dq-apply{display:block;cursor:pointer;border:0;background:#075948;color:white;border-radius:13px;font-size:16px;width:100%;font-weight:bold;white-space:normal;min-height:49px;line-height:1.45;padding:14px 10px;margin:10px 0 0}
+#dq-review button.plain{color:#195b4c;background:transparent}
+#dq-review button.dq-refresh{padding:7px 13px;width:auto;min-height:42px;background:#e5f1ec;font-size:14px;margin:0}
+#dq-review button:disabled,#dq-issue button:disabled,.dq #dq-apply:disabled{cursor:default;color:#53685f;background:#e3ebe6}
+.dq .dq-alert:not(:empty){font-size:14px;color:#0b5343;background:#e8f5ee;font-weight:600;padding:12px 14px;margin:12px 0;border-radius:12px}
+.dq .dq-alert.warn,.dq .dq-extra .dq-match{color:#81400c;background:#fff4e4}
+.dq .dq-extra .dq-match{padding:3px 11px;border-radius:10px;margin:8px 0}
+.dq .dq-person,#dq-issue{background:white;padding:16px;border:1px solid #d3e3da;border-radius:16px;margin:12px 0}
+.dq .dq-person.dq-picked{border-color:#0b644e;background:#f1faf4;box-shadow:inset 0 0 0 1px #0b644e}
+.dq .dq-head strong{font-size:19px;line-height:1.45;color:#113e34}
+.dq .dq-id,.dq .dq-date,.dq .dq-actions p,.dq .dq-match p{font-size:13px;color:#526a5f;font-variant-numeric:tabular-nums}
+.dq .dq-id{border:1px solid #d3e3da;padding:1px 8px;border-radius:7px;flex-shrink:0}
+.dq .dq-account{margin:5px 0;font-size:15px;color:#15483c}
+.dq .dq-account span{color:#64776f;font-size:13px;margin-right:6px}
+.dq .dq-date{margin:3px 0 6px}
+.dq .dq-match{color:#326954;font-size:13px}
+#dq-review .dq-match summary{cursor:pointer;color:inherit;font-size:14px;font-weight:600;padding:9px 0;text-align:left}
+.dq .dq-match .dq-receipt{font-weight:700;font-size:15px;letter-spacing:.045em;color:inherit}
+.dq label{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;font-size:14px;font-weight:650;color:#17463c;border-top:1px solid #dae9e1;padding:10px 0 2px;margin:0;line-height:1.6}
+#dq-review input[type=checkbox],#dq-issue input[type=checkbox]{appearance:auto;flex:none;width:21px;height:21px;min-height:0;accent-color:#075948;padding:0;margin:0}
+.dq .dq-actions{position:sticky;bottom:0;z-index:2;background:linear-gradient(transparent,#fff 12px);padding:7px 0 2px}
+.dq .dq-actions p{margin:6px 2px}
+.dq .dq-confirm ul{list-style:none;padding:0;margin:12px 0}
+.dq .dq-confirm li{padding:12px 0;border-bottom:1px solid #d3e3da;font-size:15px}
+.dq .dq-confirm li div{font-size:13px;color:#526a5f}
+#dq-issue{background:#f5faf6}
+.dq .dq-tag{font-size:13px;font-weight:700;color:#0c6b54}
+#dq-issue input[type=text]{width:100%;font-size:16px;color:#133d35;border:1px solid #a4bfb1;background:white;min-height:46px;border-radius:9px;padding:10px}
+@media(max-width:365px){.dq .dq-person,#dq-issue{padding:12px}.dq label{font-size:13px}.dq .dq-date{font-size:12px}#dq-apply{font-size:14px}}
+</style>
 </head>
 <body>
+<main class="i24 dq" id="dq-student" hidden aria-labelledby="dq-title">
+  <header class="i24brand"><b>FATIMATA</b> DANCE CLASS</header>
+  <div class="i24body">
+    <div class="dq-symbol" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 13l6-6a6 6 0 018.5 8.5l-5 5M20 19l-6 6a6 6 0 01-8.5-8.5l5-5M11 21l10-10"/></svg></div>
+    <p class="i24eyebrow">初回の設定</p>
+    <h1 id="dq-title">LINEでかんたん予約</h1>
+    <p id="dq-intro">連携すると、次回から「クラス予約」でニックネームを入力せずに予約できます。</p>
+    <div class="i24note" id="dq-state" role="status">LINEを確認しています…</div>
+    <div id="dq-buttons" hidden>
+      <button id="dq-apply" type="button" disabled>このLINEで連携を申請する</button>
+      <button id="dq-cancel" type="button" class="i24plain">今は申請しない</button>
+    </div>
+    <p class="i24foot" id="dq-foot">ご本人専用のリンクです。発行から24時間有効で、申請は1回限りです。他の方に転送しないでください。</p>
+  </div>
+</main>
+
 <main id="i24" class="i24" hidden aria-labelledby="i24title">
   <div class="i24brand"><b>FATIMATA</b> DANCE CLASS</div>
   <div class="i24body">
@@ -683,6 +742,7 @@ const q=new URLSearchParams(location.search);
 if (q.has('link_session') || q.has('link_error')) return null;
 const state=q.get('liff.state') || '';
 const sub=/^\/?\?/.test(state)?new URLSearchParams(state.slice(state.indexOf('?')+1)):null;
+if(q.getAll('purpose').includes('request24') || sub?.getAll('purpose').includes('request24'))return null;
 if(q.getAll('purpose').includes('invite24') || sub?.getAll('purpose').includes('invite24'))return null;
 const primary=!q.get('purpose') && sub?.get('purpose')==='booking';
 if ((q.get('purpose') || sub?.get('purpose'))!=='booking' || sub?.has('link_session') || sub?.has('link_error')) return null;
@@ -2215,6 +2275,93 @@ function i24ConfigureStudent(root,route,init,exchange) {
   };
 }
 
+function dqRoute(search) {
+  const q=new URLSearchParams(search);
+  const inner=q.getAll('liff.state').map(s=>/^\/?\?/.test(s)?new URLSearchParams(s.slice(s.indexOf('?')+1)):null).filter(Boolean);
+  const all=[q,...inner],target=all.find(x=>x.getAll('purpose').includes('request24'));
+  if(!target)return null;
+  if(q.getAll('liff.state').length>1||all.some(x=>x!==target&&(x.has('ref')||x.has('purpose')))||
+    (target===q&&inner.length)||target.getAll('purpose').length!==1||target.getAll('ref').length!==1||
+    all.some(x=>['link_session','link_error','student_id','id_token','uid','pin','nickname','access_token','route'].some(k=>x.has(k)))||
+    !/^(?:check-)?[A-Za-z0-9_-]{43}$/.test(target.get('ref')||''))return {invalid:true};
+  const ref=target.get('ref');
+  return {ref,trial:ref.length===49};
+}
+function dqStudent(root,route,start,submit) {
+  const el=t=>root.querySelector('#dq-'+t);
+  const status=el('state'),button=el('apply'),actions=el('buttons');
+  let stopped=false;
+  root.hidden=false;
+  function finish(title,body,error){
+    stopped=true;button.disabled=true;actions.hidden=true;
+    el('title').textContent=title;el('intro').hidden=true;
+    status.textContent=body;status.dataset.error=String(error);
+  }
+  if(route.invalid)return finish('リンクを確認してください','公式LINEの個別トークに届いたリンクから開き直してください。',true);
+  if(route.trial){
+    el('title').textContent='LINE連携の動作確認';
+    el('intro').textContent='このiPhoneで申請の流れを試します。会員情報の登録やLINEの送信はありません。';
+    el('foot').textContent='管理者の確認用です。有効時間は10分です。';
+    button.textContent='このLINEで連携申請を試す';
+  }
+  el('cancel').onclick=()=>{if(!stopped)finish('申請していません','この画面を閉じてください。期限内であれば後で申請できます。',false)};
+  button.onclick=()=>{
+    if(button.disabled||stopped||actions.hidden)return;
+    finish('申請しています','画面を閉じずにお待ちください。',false);
+    try{submit(route.ref)}catch(_){finish('結果を確認できません','続けて申請せず、公式LINEでFATIMATAにご連絡ください。',true)}
+  };
+  Promise.resolve().then(start).then(ok=>{
+    if(stopped)return;
+    if(!ok)throw Error('login');
+    status.textContent=route.trial?'テスト用です。LINEでの本人確認後、管理画面で一括承認を試せます。':
+      'ご本人のLINEで開いていますか？ FATIMATAが申請を確認し、承認すると連携が完了します。';
+    actions.hidden=false;button.disabled=false;
+  }).catch(()=>{if(!stopped)finish('LINEから開いてください','ご本人のスマホで、公式LINEに届いたリンクを開いてください。',true)});
+  return ()=>{stopped=true;actions.hidden=true;button.disabled=true};
+}
+function dctReviewResult_(r) {
+  if(r.status==='rehearsed')return '<main class="i24 dq"><header class="i24brand">FATIMATA DANCE CLASS</header><div class="i24body"><p class="i24eyebrow">動作確認・実際の連携なし</p><h1>テスト申請を確認しました</h1><p>LINEで本人確認ができました。元のスマホ管理画面に戻り「テスト申請を表示」を押してください。</p><p>生徒の登録・メッセージ送信はありません。</p></div></main>';
+  const ok=r.status==='received'&&/^[0-9A-F]{8}$/.test(r.receipt);
+  const message={
+    trialFailed:['動作確認ができませんでした','元の管理画面でテストの結果と期限を確認してください。実際の申請はしていません。'],
+    login:['LINEを確認できません','ご本人のLINEから個別に届いたリンクを開いてください。'],
+    busy:['ただいま処理中です','少し時間を置いてから元のリンクを開いてください。'],
+    blocked:['申請を受け付けられません','公式LINEでFATIMATAにご連絡ください。'],
+    unknown:['申請結果を確認できません','再申請せずに、公式LINEでFATIMATAにお問い合わせください。']
+  };
+  const [title,body]=ok?['申請を受け付けました','FATIMATAが確認中です。承認後は、公式LINEの「クラス予約」からニックネームの入力なしで予約できます。']:
+    message[r.status]||['このリンクは使えません','期限切れ・使用済みなどの可能性があります。お困りのときは公式LINEでお知らせください。'];
+  return '<main class="i24 dq"><header class="i24brand"><b>FATIMATA</b> DANCE CLASS</header><div class="i24body">'+
+    '<p class="i24eyebrow">'+(ok?'承認待ち':'LINE連携')+'</p><h1>'+title+'</h1><p>'+body+'</p>'+
+    (ok?'<div class="i24note">受付番号　<strong>'+r.receipt+'</strong></div><p class="i24foot">本人確認のために聞かれた場合だけ、この番号を公式LINEの個別トークでお知らせください。<br>この画面は閉じて大丈夫です。</p>':'')+
+    '</div></main>';
+}
+
+const dqLink=dqRoute(location.search);
+if(dqLink){
+  const rp=document.createElement('meta');
+  rp.name='referrer';rp.content='no-referrer';document.head.appendChild(rp);
+  document.body.classList.add('i24mode');document.title='FATIMATA ｜ LINE連携申請';
+  const dispose=dqStudent(document.getElementById('dq-student'),dqLink,async()=>{
+    if(bridge.liffId!=='2011161460-tGM8XEbZ')return false;
+    await liff.init({liffId:bridge.liffId});
+    return liff.isInClient()&&liff.isLoggedIn()&&!!liff.getIDToken();
+  },ref=>{
+    if(!liff.isInClient()||!liff.isLoggedIn())throw Error('login');
+    const token=liff.getIDToken();
+    if(!token)throw Error('login');
+    const form=document.createElement('form');
+    form.method='post';form.action=HANDOFF_URL;form.target='_self';form.autocomplete='off';
+    for(const [name,value] of Object.entries({route:dqLink.trial?'line_request_check':'line_request24',ref,id_token:token})){
+      const input=document.createElement('input');
+      input.type='hidden';input.name=name;input.value=value;form.appendChild(input);
+    }
+    document.body.appendChild(form);
+    try{form.submit()}finally{form.remove()}
+  });
+  window.addEventListener('pagehide',()=>{if(dispose)dispose()},{once:true});
+} else {
+
 const i24Route=i24ReadRoute(location.search);
 if(i24Route){
   const rp=document.createElement('meta');
@@ -2243,6 +2390,7 @@ if(i24Route){
 
 const linkSession = new URLSearchParams(location.search).get('link_session');
 if (linkSession) { status.textContent=new URLSearchParams(location.search).get('link_error') || '初回のみ、FATIMATAから受け取った連携コードを入力してください。'; const form=document.getElementById('link-form'); form.hidden=false; if(purpose !== 'event') showNicknameFallback(); form.addEventListener('submit', event=>{ event.preventDefault(); const code=document.getElementById('link-code').value.trim(); if (!code) return; post('line_link',Object.assign({link_session:linkSession,link_code:code},purpose === 'event'?{purpose:'event'}:{})); }); } else start();
+}
 }
   </script>
 </body>
