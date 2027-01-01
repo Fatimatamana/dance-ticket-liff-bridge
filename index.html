@@ -82,8 +82,56 @@
       body { padding: 24px 16px 40px; }
     }
   </style>
+<style>
+.i24[hidden],.i24 [hidden]{display:none!important}
+body.i24mode{background:#f1f5ef;margin:0;padding:20px 12px 32px}
+body.i24mode>main.page,body.i24mode #early-month{display:none!important}
+.i24,.i24 *{box-sizing:border-box}
+.i24{width:min(100%,438px);margin:auto;border:1px solid #d4e2d9;border-radius:20px;overflow:hidden;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;text-align:left;color:#153b35;background:white;box-shadow:0 12px 38px #123b2c0a;overflow-wrap:anywhere}
+.i24 .i24brand{padding:15px 21px;letter-spacing:.12em;background:#0d5748;color:white;font-size:13px}
+.i24brand b{font-size:14px;letter-spacing:.15em}
+.i24 .i24body{padding:23px 21px 20px}
+.i24 h1{font-size:clamp(21px,5.7vw,25px);line-height:1.42;margin:5px 0 10px;color:#0b382e;font-weight:750;letter-spacing:.008em}
+.i24 p{font-size:15px;line-height:1.75;margin:0 0 14px;color:#344e46}
+.i24 .i24eyebrow{color:#146752;font-weight:650;font-size:13px;margin:0;letter-spacing:.04em}
+.i24 .i24note{background:#e7f4ec;color:#105441;border-radius:12px;font-weight:600;line-height:1.7;padding:12px 14px;font-size:14px;margin:16px 0 21px}
+.i24 .i24note[data-error="true"]{color:#853b13;background:#fff1dd}
+.i24 form{display:block;padding:0;margin:0}
+.i24 label{display:block;font-size:15px;font-weight:bold;margin:0}
+.i24 label small{color:#476259;font-size:13px;padding-left:5px;font-weight:500}
+.i24 input{margin:7px 0 9px;display:block;width:100%;max-width:100%;background:#fbfdfb;color:#133e34;border-radius:12px;border:1.5px solid #85a496;padding:14px 8px 14px .34em;font:600 25px/1.25 ui-monospace,monospace;letter-spacing:.3em;text-indent:.3em;text-align:center}
+.i24 input::placeholder{color:#9ab1a5}
+.i24 #i24hint,.i24 .i24foot{font-size:13px;line-height:1.65;color:#526961}
+.i24 .i24foot{border-top:1px solid #e2eae3;padding-top:15px;margin:12px 0 0}
+.i24 button,.i24 a{display:block;min-height:46px;border:0;cursor:pointer;width:100%;text-align:center;background:#0d5748;color:white;border-radius:12px;padding:14px 8px;margin:14px 0 0;font:inherit;font-size:15px;font-weight:700;line-height:1.55;text-decoration:none}
+.i24 .i24plain{color:#1c594b;background:white;margin:2px 0 0;font-weight:550;font-size:14px}
+.i24 button:disabled{background:#e1eae6;color:#53695e;cursor:default}
+.i24 :focus-visible{outline:3px solid #117bb1;outline-offset:2px}
+@media(max-width:355px){.i24 .i24body{padding:18px 14px}.i24 button{font-size:14px}}
+
+</style>
 </head>
 <body>
+<main id="i24" class="i24" hidden aria-labelledby="i24title">
+  <div class="i24brand"><b>FATIMATA</b> DANCE CLASS</div>
+  <div class="i24body">
+    <p class="i24eyebrow">初回の設定　／　LINE連携</p>
+    <h1 id="i24title">このLINEで連携する</h1>
+    <p id="i24intro">次回から、公式LINEの「クラス予約」でニックネームの入力がいらなくなります。</p>
+    <div class="i24note" id="i24status" role="status" aria-live="polite">LINEで本人確認をしています…</div>
+    <form id="i24form" hidden autocomplete="off">
+      <label for="i24pin">確認番号 <small>数字6桁</small></label>
+      <input id="i24pin" inputmode="numeric" type="text" maxlength="6" required
+        pattern="[0-9]{6}" autocapitalize="off" autocomplete="off" spellcheck="false"
+        placeholder="000000" aria-describedby="i24hint">
+      <p id="i24hint">FATIMATAから別に受け取った番号を入力してください。5回間違えるとリンクが無効になります。</p>
+      <button id="i24send" type="submit" disabled>このLINEアカウントを連携する</button>
+      <button class="i24plain" id="i24cancel" type="button">今は連携しない</button>
+    </form>
+    <p class="i24foot" id="i24foot">発行から24時間・1回限り有効です。<br>心当たりがなければそのまま閉じてください。</p>
+  </div>
+</main>
+
   <main class="page">
     <p id="status">LINE本人確認を開始しています。</p>
     <form id="link-form" hidden>
@@ -635,6 +683,7 @@ const q=new URLSearchParams(location.search);
 if (q.has('link_session') || q.has('link_error')) return null;
 const state=q.get('liff.state') || '';
 const sub=/^\/?\?/.test(state)?new URLSearchParams(state.slice(state.indexOf('?')+1)):null;
+if(q.getAll('purpose').includes('invite24') || sub?.getAll('purpose').includes('invite24'))return null;
 const primary=!q.get('purpose') && sub?.get('purpose')==='booking';
 if ((q.get('purpose') || sub?.get('purpose'))!=='booking' || sub?.has('link_session') || sub?.has('link_error')) return null;
 
@@ -2094,8 +2143,107 @@ async function start() {
   } catch (_) { showEventAuthFailure(stage); }
 }
 
+// No automatic exchange. LIFF's first redirect carries the destination in
+// liff.state; only allow this specific route, never a fallback to nickname.
+function i24ReadRoute(search) {
+  const q=new URLSearchParams(search), raw=q.get('liff.state')||'';
+  const inner=/^\/?\?/.test(raw)?new URLSearchParams(raw.slice(raw.indexOf('?')+1)):null;
+  const relevant=x=>x && x.getAll('purpose').includes('invite24');
+  if(!relevant(q)&&!relevant(inner))return null;
+  const x=relevant(q)?q:inner;
+  if(q.getAll('liff.state').length>1 || (inner && (q.has('purpose') || q.has('ref'))) ||
+     ['id_token','pin','student_id','nickname','code_id','access_token'].some(k=>q.has(k)||x.has(k)) ||
+     q.has('link_session')||q.has('link_error')||x.has('link_session')||x.has('link_error')||
+     x.getAll('purpose').length!==1||x.getAll('ref').length!==1||
+     !/^[A-Za-z0-9_-]{43}$/.test(x.get('ref')||''))return {invalid:true};
+  return {ref:x.get('ref')};
+}
+
+function i24ConfigureStudent(root,route,init,exchange) {
+  const el=id=>root.querySelector('#i24'+id);
+  const form=el('form'), pin=el('pin'), send=el('send'), note=el('status');
+  let ready=false, busy=false, closed=false;
+  root.hidden=false;
+  function reset(){pin.value='';send.disabled=true;}
+  function show(text,error){note.dataset.error=String(!!error);note.textContent=text;}
+  function finish(title,msg,error){
+    closed=true;ready=false;form.hidden=true;reset();el('intro').hidden=true;
+    el('title').textContent=title;show(msg,error);
+  }
+  reset();
+  if(route.invalid){
+    finish('リンクを確認してください','LINEに届いた元のリンクをもう一度開いてください。',true);
+    return;
+  }
+  function changed(){
+    pin.value=pin.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,6);
+    send.disabled=!ready||busy||closed||!/^[0-9]{6}$/.test(pin.value);
+  }
+  pin.addEventListener('input',changed);
+  function restore(e){if(e.persisted)reset()}
+  window.addEventListener('pagehide',reset);
+  window.addEventListener('pageshow',restore);
+  el('cancel').addEventListener('click',()=>{
+    if(!busy)finish('連携せずに閉じられます','期限内であれば、届いたリンクから改めて連携できます。',false);
+  });
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!ready||busy||closed||send.disabled||!/^[0-9]{6}$/.test(pin.value))return;
+    busy=true;
+    const digits=pin.value;
+    reset();
+    form.hidden=true;
+    show('連携を確認しています。画面を閉じずにお待ちください。');
+    try {
+      exchange(route.ref,digits);
+    }catch(_){
+      finish('連携を確認できません','公式LINEでリンクを開き直してください。',true);
+    }
+  });
+  Promise.resolve().then(init).then(ok=>{
+    if(closed)return;
+    if(!ok)throw Error('login');
+    ready=true;
+    show('ご本人のLINEで開いていますか？ 連携すると、このアカウントから予約やチケット残数を確認できます。');
+    form.hidden=false;
+    changed();
+  }).catch(()=>finish('LINEから開いてください','ご本人のスマートフォンで、公式LINEに届いたリンクをタップしてください。',true));
+  return ()=>{
+    closed=true;reset();
+    window.removeEventListener('pagehide',reset);
+    window.removeEventListener('pageshow',restore);
+  };
+}
+
+const i24Route=i24ReadRoute(location.search);
+if(i24Route){
+  const rp=document.createElement('meta');
+  rp.name='referrer';rp.content='no-referrer';document.head.appendChild(rp);
+  document.body.classList.add('i24mode');
+  document.title='FATIMATA ｜ LINE連携';
+  i24ConfigureStudent(document.getElementById('i24'),i24Route,async()=>{
+    if(bridge.liffId!=='2011161460-tGM8XEbZ')return false;
+    await liff.init({liffId:bridge.liffId});
+    if(!liff.isInClient() || !liff.isLoggedIn() || !liff.getIDToken())return false;
+    return true;
+  },(ref,digits)=>{
+    const token=liff.getIDToken();
+    if(!token||!liff.isInClient())throw Error('login');
+    const form=document.createElement('form');
+    form.method='post';form.target='_self';form.action=HANDOFF_URL;
+    form.autocomplete='off';
+    for(const [name,value] of Object.entries({route:'line_invite24',ref,pin:digits,id_token:token})){
+      const input=document.createElement('input');
+      input.type='hidden';input.name=name;input.value=value;form.appendChild(input);
+    }
+    document.body.appendChild(form);
+    try{form.submit()}finally{form.remove()}
+  });
+} else {
+
 const linkSession = new URLSearchParams(location.search).get('link_session');
 if (linkSession) { status.textContent=new URLSearchParams(location.search).get('link_error') || '初回のみ、FATIMATAから受け取った連携コードを入力してください。'; const form=document.getElementById('link-form'); form.hidden=false; if(purpose !== 'event') showNicknameFallback(); form.addEventListener('submit', event=>{ event.preventDefault(); const code=document.getElementById('link-code').value.trim(); if (!code) return; post('line_link',Object.assign({link_session:linkSession,link_code:code},purpose === 'event'?{purpose:'event'}:{})); }); } else start();
+}
   </script>
 </body>
 </html>
